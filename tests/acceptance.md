@@ -1,27 +1,27 @@
-# Website build · task #1
+# #1 Website Build · 验收
 
-**Walkthrough story**  
-As an interested investor, I want to walk through a prototype, which is confirmed by seeing a practice result and reopening the questions I missed.
+**用户故事**  
+作为考前时间有限的学生，我希望上传课程资料并说明复习目标，能看到按来源分块、可核对的分析计划，并能把任务交给后续的模型服务。
 
-**Blocking task**  
-#1 Website Build covers responsive wireframes, a runnable practice flow and browser-local review. This prototype uses sample questions. Record review feedback before treating the scope as accepted.
+**阻塞这条故事的任务**  
+#1 Website Build 提供资料导入、原文定位、指令草稿、分块计划、模型接口和响应式界面。当前只验收模型调用之前的功能，不将模型质量计入通过项。
 
-### A. Finish a practice set
-1. Open the site in a new private window. The dashboard shows no completed sets.
-2. Select the math practice set. A question and four choices appear.
-3. Select the first choice, then check it. The right answer and an explanation appear.
-4. Advance and repeat step 3 until the results appear. The score and number of missed questions add up to the set size.
+### A. 验证资料来源
+1. 打开首页。文件列表为空，不出现课程、试题、成绩或复习结论。
+2. 把两页有文字的 PPTX 拖到上传区，点击文件名。按页查看时，文字应与两张幻灯片分别一致。
+3. 再添加一份名为 syllabus.txt 的大纲。确认文件类型为课程大纲。修改类型后再切回课程大纲，原文应保持不变。
 
-### B. Keep work on refresh
-1. Start a new practice set and select the second choice.
-2. Refresh the page. Return to the active set if needed. The same question and selected answer appear.
-3. Check the answer and refresh again. The explanation stays visible and the answer cannot be scored twice.
+### B. 检查分析计划
+1. 在复习目标输入“根据大纲整理期末答题步骤”，生成分析计划。
+2. 打开指令草稿，确认出现输入的目标和资料范围。逐个查看资料块，每块均应能跳回对应文件的原文。
+3. 导出任务包，确认包含此次资料和指令。未连接模型时不应出现已完成的模型分析或答题模板。
 
-### C. Review and correct a mistake
-1. Finish a set with at least one mistake. Open the mistake list.
-2. Retry a missed question and choose the correct answer shown in its explanation.
-3. Check the answer and return to the list. The corrected question no longer appears.
+### C. 防止资料串用
+1. 返回资料页，移除大纲，再生成计划。应无大纲原文，不能推断考试范围。
+2. 清空资料并确认。文件、目标和计划全部消失，不能再导出上一轮数据。
+3. 刷新后仍为空白。只有再次上传资料后才能生成计划。
 
-### D. Use a phone or keyboard
-1. At 375 pixels wide, open a set. Read all four choices without horizontal scrolling.
-2. Use Tab and Enter to select and check a choice. Focus stays visible throughout.
+### D. 异常输入
+1. 添加空文本、损坏的 PPTX 和不支持的文件。每次都应显示文件名和原因，不能把失败的文件放入计划。
+2. 上传只有图片的幻灯片。提示没有可提取文字，不生成虚构内容。
+3. 使用手机宽度或键盘操作，核对上传、原文切换、返回与导出操作均可到达。
