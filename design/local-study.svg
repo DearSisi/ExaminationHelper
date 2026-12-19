@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="840" viewBox="0 0 1280 840">
+<title>AI4Examination · 端侧分析交互稿</title>
+<style>text{font:17px 'PingFang SC',sans-serif;fill:#222440}.big{font-size:32px;font-weight:bold}.label{font-weight:bold;font-size:20px}.note{font-size:15px;fill:#616980}.accent{fill:#5947d9;font-weight:bold}.light{fill:white}.panel{fill:#fff;stroke:#dedff1}</style>
+<rect width="1280" height="840" fill="#f5f6fc"/>
+<text x="56" y="60" class="accent">AI4Examination　 /　01　设计稿</text><text x="56" y="115" class="big">从课件到答题模板</text>
+<text x="1210" y="110" text-anchor="end" class="note">交互示意 · 方括号表示用户资料中的内容</text>
+<rect x="56" y="150" width="324" height="498" rx="22" class="panel"/>
+<text x="84" y="197" class="label">资料索引</text>
+<text x="84" y="255">Syllabus.pdf</text><text x="84" y="284" class="note">课程大纲</text>
+<rect x="82" y="302" width="268" height="48" rx="12" fill="#f5f6fc"/><text x="100" y="332" class="accent">C1　 第 1 页</text>
+<text x="84" y="403">Lecture.pptx</text><text x="84" y="432" class="note">课程资料</text>
+<rect x="82" y="450" width="268" height="48" rx="12" fill="#efebff" stroke="#5947d9"/><text x="100" y="480" class="accent">C2　 幻灯片 1 至 4</text>
+<text x="84" y="585" class="note">点击编号打开原文，</text><text x="84" y="611" class="note">再按页核对上下文。</text>
+<rect x="404" y="150" width="820" height="170" rx="22" class="panel"/>
+<text x="438" y="197" class="label">指令草稿</text><text x="1184" y="197" text-anchor="end" class="accent">恢复草稿</text>
+<rect x="438" y="219" width="750" height="76" rx="12" fill="#f5f6fc"/><text x="458" y="264">按大纲核对课件，说明每个概念的适用条件，列出没有依据的部分。</text>
+<rect x="404" y="344" width="820" height="304" rx="22" class="panel"/>
+<text x="438" y="390" class="label">答题模板</text><text x="1184" y="390" text-anchor="end" class="accent">Qwen 2.5 · 1.5B</text>
+<rect x="438" y="415" width="152" height="48" rx="12" fill="#5947d9"/><text x="514" y="446" text-anchor="middle" class="light">重新分析</text><text x="612" y="445" class="note">已完成 · 5 个任务</text>
+<rect x="438" y="487" width="750" height="133" rx="12" fill="#f6f5ff"/>
+<text x="458" y="526">范围　 [大纲明确写出的要求]</text><text x="735" y="526" class="accent">C1</text>
+<text x="458" y="560">步骤　 [课件支持的作答顺序]</text><text x="735" y="560" class="accent">C2</text>
+<text x="458" y="595">缺口　 [资料不足，需补充的内容]</text>
+<path d="M730 555 H700 V571 H392 V474 H356" stroke="#7159ce" stroke-dasharray="5 5" fill="none"/><path d="m365 468-10 6 10 6" fill="#7159ce"/>
+<rect x="56" y="682" width="1168" height="110" rx="18" fill="#252347"/>
+<text x="88" y="727" class="light">01　改写复习目标　　　→　　　02　提取大纲范围　　　→　　　03　逐块分析　　　→　　　04　合并证据与生成模板</text>
+<text x="88" y="764" class="light">没有大纲时跳过 02。来源不匹配时停止显示结论。更改资料或指令后清空旧结果。</text>
+</svg>
