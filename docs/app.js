@@ -1,0 +1,150 @@
+const glyph={
+ shield:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 12l2 2 5-5',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.01',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
+ files:'M8 3h8l5 5v10H8zM16 3v5h5M3 7v15h13M11 12h6',
+ edit:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9Z',
+ flow:'M3 3h7v6H3zM14 15h7v6h-7zM6.5 9v7q0 2 2 2H14M10 6h6q2 0 2 2v7',
+ cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ close:'M6 6l12 12M18 6 6 18',trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7m4-7v7',
+ download:'M12 3v12M7 10l5 5 5-5M3 15v6h18v-6',
+ scope:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8m-3 0V2m3 5h2',
+ split:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ text:'M5 2h10l4 4v16H5zM9 10h6m-6 4h6m-6 4h4',
+ check:'M4 12l5 5L20 6'
+};
+const $=s=>document.querySelector(s);
+const action=name=>$('[data-act="'+name+'"]');
+const svg=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[name]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=svg(el.dataset.icon));
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('zh-CN');
+const button=(act,text,cls='link')=>`<button data-act="${act}" class="${cls}">${text}</button>`;
+const dialog=$('dialog');
+let files=[], plan=null, busy=false, errors=[], timer;
+const roles=Planner.roles;
+function say(text){
+  $('#live').textContent=text;clearTimeout(timer);
+  timer=setTimeout(()=>$('#live').textContent='',3500);
+}
+function show(title,html){
+  $('#dialogTitle').textContent=title;$('#body').innerHTML=html;
+  if(!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+}
+function status(){
+  const have=files.length>0,scope=files.some(f=>f.role==='syllabus');
+  $('#count').textContent=busy?'正在读取…':files.length+' 个文件';
+  $('#drop').classList.toggle('compact',have);
+  $('#drop').disabled=busy;
+  action('plan').disabled=busy||!have;
+  action('reset').hidden=!(have||errors.length||$('#goal').value);
+  action('reset').disabled=busy;
+  $('#steps').innerHTML=[
+    ['edit','复习指令改写','将你的目标整理成结构化指令'],
+    ['scope','大纲范围提取',have&&!scope?'未添加大纲，将跳过此步':'提取考试范围与学习要求'],
+    ['split','多 Agent 分块分析',have?'按来源分为 '+Planner.chunkFiles(files).length+' 块，分别安排任务':'按资料长度拆分，分配独立任务'],
+    ['layers','答题模板汇总','合并各块证据，保留原文出处']
+  ].map(([key,title,desc])=>`<li><span class="node">${svg(key)}</span><div><strong>${title}</strong><small>${desc}</small></div></li>`).join('');
+}
+function renderFiles(){
+  status();
+  $('#fileList').innerHTML=files.map((f,i)=>`<div class="file">
+    <button data-act="read:${i}" class="filename"><span class="type ${f.type}">${f.type.toUpperCase()}</span>
+    <span><b>${esc(f.name)}</b><small>${f.pages.length} ${units(f)} · ${fmt(f.size)} 字符${f.missing?' · '+f.missing+' 处无文字':''}</small></span></button>
+    <select aria-label="${esc(f.name)} 的用途" data-index="${i}" ${busy?'disabled':''}>${Object.entries(roles).map(([v,label])=>`<option value="${v}" ${v===f.role?'selected':''}>${label}</option>`).join('')}</select>
+    <button data-act="remove:${i}" class="remove" aria-label="移除 ${esc(f.name)}" ${busy?'disabled':''}>${svg('close')}</button></div>`).join('');
+  $('#alerts').innerHTML=errors.map(e=>'<p>'+esc(e)+'</p>').join('');
+  $('#hint').lastChild.textContent=files.length?'点击文件名核对原文。图片、扫描件和图表含义不自动识别。':'可同时添加多份课件，并将 syllabus 标为课程大纲。';
+}
+function units(f){return ['txt','md','docx'].includes(f.type)?'段':'页';}
+async function ingest(incoming){
+  if(busy||!incoming.length||$('#workspace').hidden) return;
+  busy=true; errors=[]; plan=null; renderFiles();
+  try{
+    for(const file of incoming){
+      if(files.length>=20){errors.push('一次最多保留 20 个文件。');break;}
+      if(files.some(f=>f.name===file.name)){errors.push(file.name+' 已存在，请先移除或重命名。');continue;}
+      try{
+        const data=await Extract.read(file);
+        if(files.reduce((n,f)=>n+f.size,0)+data.size>3000000) throw Error('工作区文字总量超过 300 万字符，请分批导入。');
+        files.push(data);
+      }catch(e){errors.push(file.name+' · '+e.message);}
+    }
+  }finally{busy=false;renderFiles();$('#files').value='';}
+}
+$('#files').onchange=e=>ingest([...e.target.files]);
+for(const type of ['dragenter','dragover','dragleave','drop']) document.addEventListener(type,e=>{
+  e.preventDefault();
+  $('#drop').classList.toggle('drag',type==='dragover'||type==='dragenter');
+  if(type==='drop'&&!dialog.open) ingest([...e.dataTransfer.files]);
+});
+$('#goal').oninput=()=>{
+  $('#length').textContent=$('#goal').value.length+' / 800';
+  action('reset').hidden=!(files.length||errors.length||$('#goal').value);
+  plan=null;
+};
+$('#fileList').onchange=e=>{
+  if(!e.target.matches('select'))return;
+  files[Number(e.target.dataset.index)].role=e.target.value;plan=null;status();
+};
+function openPage(i,j=0){
+  const f=files[i],p=f.pages[j];
+  show(f.name,`<div class="pager"><select aria-label="原文位置" id="jump">${f.pages.map((q,n)=>`<option value="${n}" ${j===n?'selected':''}>${esc(q.label)}</option>`).join('')}</select>
+    <div>${j?button('page:'+i+':'+(j-1),'上一处'):''} ${j<f.pages.length-1?button('page:'+i+':'+(j+1),'下一处'):''}</div></div><pre>${esc(p.text)}</pre>`);
+  $('#jump').onchange=e=>openPage(i,Number(e.target.value));
+}
+function span(c){
+  const first=c.parts[0].label,last=c.parts.at(-1).label;
+  return first===last?first:first+' 至 '+last;
+}
+function openChunk(index){
+  const c=plan.chunks[index];
+  show(c.id+' · '+c.name,c.parts.map(p=>`<div class="piece">${button('page:'+c.fileIndex+':'+p.pageIndex,esc(p.label)+' · 查看原文')}<pre>${esc(p.text)}</pre></div>`).join(''));
+}
+function review(){
+  if(!files.length||busy)return;
+  plan??=Planner.build(files,$('#goal').value);
+  $('#workspace').hidden=true;$('#review').hidden=false;
+  $('#summary').textContent=files.length+' 个文件 · '+plan.chunks.length+' 个资料块 · '+plan.tasks.length+' 个待执行任务';
+  $('#instruction').value=plan.instruction;
+  $('#index').innerHTML=files.map((f,i)=>`<div class="source"><strong>${esc(f.name)}</strong><small>${roles[f.role]} · ${fmt(f.size)} 字符</small>${plan.chunks.map((c,n)=>i===c.fileIndex?button('chunk:'+n,`<b>${c.id}</b> ${span(c)}`,'chunk'):'').join('')}</div>`).join('');
+  const scope=plan.chunks.filter(c=>c.role==='syllabus').length;
+  const study=plan.chunks.length-scope;
+  $('#jobs').innerHTML=[
+    ['指令改写','已生成本地草稿，等待辅助模型改写。'],
+    ['大纲 Agent',scope?scope+' 个大纲块。只提取明确的范围和评分要求。':'已跳过。没有上传大纲，不推断考试范围。'],
+    ['资料 Agent',study?study+' 个独立任务。按块提取概念、解题依据与资料缺口。':'没有课件，仅处理大纲明确列出的内容。'],
+    ['汇总 Agent','分层归并证据，交由 Base LLM 按主题整理答题步骤与出处。']
+  ].map(([name,detail])=>`<div class="job"><b>${name}</b><p>${detail}</p></div>`).join('');
+  $('#planTitle').focus();window.scrollTo(0,0);
+}
+function download(){
+  if(!plan||!plan.instruction.trim()){say('请填写或恢复指令草稿。');$('#instruction').focus();return;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='AI4Examination-plan.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);say('任务包包含资料原文，请妥善保管。');
+}
+$('#instruction').oninput=e=>{if(plan)plan.instruction=e.target.value;};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
+  const [act,x,y]=el.dataset.act.split(':');const i=Number(x);
+  switch(act){
+    case 'browse':$('#files').click();break;
+    case 'remove':files.splice(i,1);errors=[];plan=null;renderFiles();break;
+    case 'read':openPage(i);break;
+    case 'page':openPage(i,Number(y));break;
+    case 'chunk':openChunk(i);break;
+    case 'close':dialog.close();break;
+    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对分析计划</h3><p>填写复习目标后生成计划。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。当前没有连接模型，不会生成答题模板。</p><h3>资料只保留在当前页面</h3><p>本页不会把课程资料发送到服务器。刷新、关闭页面或清空工作区后无法恢复。导出包需自行保管。</p>');break;
+    case 'reset':show('清空工作区？','<p>将移除本页的文件、复习目标和分析计划。电脑上的原文件不会受影响。</p><div class="actions">'+button('close','取消')+button('confirm','确认清空','primary')+'</div>');break;
+    case 'confirm':dialog.close();files=[];errors=[];plan=null;$('#goal').value='';$('#goal').oninput();$('#instruction').value='';$('#index').replaceChildren();$('#jobs').replaceChildren();renderFiles();break;
+    case 'plan':review();break;
+    case 'back':$('#workspace').hidden=false;$('#review').hidden=true;action('plan').focus({preventScroll:true});window.scrollTo(0,0);break;
+    case 'restore':$('#instruction').value=plan.instruction=Planner.build(files,$('#goal').value).instruction;break;
+    case 'export':download();break;
+  }
+});
+dialog.onclose=()=>{$('#body').replaceChildren();$('#dialogTitle').textContent='';};
+renderFiles();

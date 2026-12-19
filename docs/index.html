@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self' blob:; img-src 'self' data:; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>复习工作台 · AI4Examination</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./vendor/fflate.js"></script>
+<script defer src="./vendor/cfb.js"></script>
+<script defer src="./extract.js"></script>
+<script defer src="./plan.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><img src="./mark.svg" alt="" width="36" height="36">AI4Examination</div>
+ <span class="privacy"><i data-icon="shield"></i>仅本地处理</span>
+ <button data-act="help" class="help"><i data-icon="help"></i>使用说明</button>
+</div></header>
+<main class="wrap">
+ <section id="workspace" aria-labelledby="title">
+  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件与课程大纲，按你的复习目标组织分析任务。</p></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
+  <div class="layout">
+   <div class="left">
+    <section class="panel upload">
+     <div class="row"><h2><i data-icon="files"></i>课程资料</h2><span id="count">0 个文件</span></div>
+     <input hidden multiple type="file" id="files" accept=".ppt,.pptx,.docx,.pdf,.txt,.md">
+     <button class="drop" id="drop" data-act="browse">
+      <img src="./folder.svg" alt="">
+      <strong>拖放文件到这里，或<span>选择文件</span></strong>
+      <small>PPT / PPTX / PDF / DOCX / TXT / MD · 单个文件最多 40 MB</small>
+     </button>
+     <div id="alerts" role="alert"></div><div id="fileList"></div>
+     <p class="hint" id="hint"><i data-icon="info"></i>可同时添加多份课件，并将 syllabus 标为课程大纲。</p>
+    </section>
+    <section class="panel goal">
+     <div class="row"><h2><label for="goal"><i data-icon="edit"></i>复习目标</label></h2><small>选填</small></div>
+     <div class="field"><textarea id="goal" maxlength="800" rows="3" placeholder="例如，结合大纲梳理期末重点，按主题整理答题步骤和易错点。"></textarea><small id="length">0 / 800</small></div>
+    </section>
+   </div>
+   <aside class="panel workflow">
+    <div class="row"><h2><i data-icon="flow"></i>分析流程</h2><span class="tag">Multi-Agent</span></div>
+    <ol id="steps"></ol>
+    <div class="engine"><i data-icon="cpu"></i><b>Base LLM</b><span>未接入</span></div>
+    <p class="notice">当前可预览指令和资料分块，暂不生成答题模板。</p>
+    <button class="primary" disabled data-act="plan"><i data-icon="layers"></i>生成分析计划</button>
+   </aside>
+  </div>
+ </section>
+ <section id="review" hidden>
+  <div class="heading"><div><button class="link back" data-act="back">返回工作台</button><h1 tabindex="-1" id="planTitle">分析计划</h1><p id="summary"></p></div>
+  <button class="primary" data-act="export"><i data-icon="download"></i>导出任务包</button></div>
+  <div class="reviewGrid">
+   <aside class="panel toc"><h2><i data-icon="files"></i>资料索引</h2><div id="index"></div></aside>
+   <div class="stack">
+    <section class="panel"><div class="row"><h2><label for="instruction"><i data-icon="edit"></i>指令草稿</label></h2><button class="link" data-act="restore">恢复草稿</button></div>
+    <textarea id="instruction" rows="6" maxlength="3200"></textarea>
+    <small>本地规则生成，可直接修改。导出时会包含当前指令和资料原文。</small></section>
+    <section class="panel"><h2><i data-icon="flow"></i>Agent 任务分配</h2><div id="jobs"></div></section>
+    <section class="panel"><div class="row"><h2><i data-icon="layers"></i>答题模板</h2><span class="tag idle">等待接入</span></div>
+    <p class="notice">Base LLM 尚未连接。当前计划没有发送给模型，也没有生成复习结论。</p></section>
+   </div>
+  </div>
+ </section>
+ <noscript>请启用 JavaScript 在本地解析文件。</noscript>
+</main>
+<dialog aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button data-act="close" aria-label="关闭"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+<div id="live" role="status" aria-live="polite"></div>
+</body></html>
