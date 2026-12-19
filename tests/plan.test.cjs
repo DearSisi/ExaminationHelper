@@ -3,14 +3,12 @@ const assert=require('node:assert/strict');
 const {build,run,limit}=require('../docs/plan.js');
 const {read,legacy}=require('../docs/extract.js');
 const source=(text,role='material',name='upload')=>({role,name,pages:[{label:'P1',text}]});
-const mock={generate:async({source,inputs})=>({
-  text:'test output',citations:source?[source.id]:inputs.flatMap(i=>i.citations)
-})};
+const mock=require('./fake.cjs');
 test('No plan without an upload, no inferred scope without a syllabus',()=>{
   assert.throws(()=>build([]));
   const plan=build([source('abc')]);
   assert.match(plan.instruction,/未提供课程大纲/);
-  assert.deepEqual(plan.tasks.map(t=>t.role),['instruction','study','template']);
+  assert.deepEqual(plan.tasks.map(t=>t.role),['instruction','study','chapter','final']);
 });
 test('Split text by source without loss, including surrogate pairs',()=>{
   const a='x'.repeat(limit-1)+'🙂'+'段落。'.repeat(5600);
@@ -50,7 +48,8 @@ test('Limit parallelism, preserve provenance and bound merge fan-in',async()=>{
     live--;return mock.generate(req);
   }});
   assert.equal(peak,3);
-  assert.deepEqual(new Set(result.citations),new Set(p.chunks.map(c=>c.id)));
+  assert.deepEqual(result.notes.map(n=>n.source),p.chunks.filter(c=>c.role==='material').map(c=>c.id));
+  assert.equal(result.chapters.length,3);
 });
 test('Cancellation and broken dependencies do not produce final output',async()=>{
   const p=build([source('data')]);

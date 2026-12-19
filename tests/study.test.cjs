@@ -9,8 +9,8 @@ test('Scope precedes material; final sources survive merges',async()=>{
  const p=P.build([material,scope]),done=[]
  const answer=await P.run(p,{generate:async r=>{
  if(r.role==='study')assert.ok(done.includes('G'))
- return {text:'test',citations:[...r.inputs.flatMap(i=>i.citations),...(r.source?[r.source.id]:[])]}
+ return require('./fake.cjs').generate(r)
  }},{onProgress:i=>done.push(i)})
- assert.equal(answer.citations.length,7);assert.equal(done.at(-1),'T')
+ assert.equal(answer.notes.length,6);assert.deepEqual(answer.scope.citations,['C7']);assert.equal(done.at(-1),'T')
 })
 test('Stop before running',async()=>assert.rejects(P.run(P.build([scope]),{generate(){}},{signal:AbortSignal.abort()}),{name:'AbortError'}))

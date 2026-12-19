@@ -147,6 +147,7 @@ const Extract = (() => {
       error('读取失败，请检查格式、密码或文件完整性。');
     }
     const count=pages.length;
+    pages.forEach((page,position)=>page.position=position);
     pages=pages.filter(p=>p.text.trim());
     if(!pages.length) error('没有可提取的文字。图片或扫描件请先做 OCR。');
     const size=pages.reduce((sum,p)=>sum+p.text.length,0);
