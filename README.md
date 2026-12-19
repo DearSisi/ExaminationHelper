@@ -1,24 +1,41 @@
-# ExaminationHelper
-AI4Examination
+# AI4Examination
 
-## #1 Website Build
+Upload your lecture files and syllabus, state a revision goal, and review exactly what each analysis task will receive. The workspace starts empty. All course evidence comes from the current upload.
 
-ExamHelper is a Chinese-language practice prototype. Pick a subject or try the daily five-question set, check answers, then revisit mistakes until they are resolved. The 20 sample questions and their explanations are bundled. No AI service or account is connected.
+[Private preview](https://examination-helper-eh1.lrunze649.chatgpt.site) · [Design notes](design/website-build.md) · [Editable flow](design/flow.svg) · [Mobile](design/mobile.jpg) · [Review screen](design/plan.jpg) · [Acceptance walkthrough](tests/acceptance.md)
 
-[Design notes](design/website-build.md) · [Editable wireframe](design/flow.svg) · [Mobile layout](design/mobile.jpg) · [Answer feedback](design/feedback.jpg) · [Results](design/result.jpg)
+![Course material workspace](design/workspace.jpg)
 
-![Dashboard after a five-question practice set and one retry](design/progress.jpg)
+## What runs today
 
-### Run locally
+1. Select or drop PPT, PPTX, PDF, DOCX, UTF-8 TXT or Markdown files. Click a file to check extracted text, and assign its role. File names containing “syllabus” or “课程大纲” default to the syllabus role.
+2. Enter an optional goal. Generate a local plan and edit its instruction draft. Without a syllabus, scope extraction is skipped and the instructions prohibit guessing exam scope, format or weighting.
+3. Inspect the source index, open each chunk at the original slide, page or paragraph, and expand task dependencies. Export JSON only when ready. The export contains the extracted text, file names and goal. Treat it as course material.
 
-Open `docs/index.html` directly, or run `python -m http.server 8080 --directory docs` and visit [localhost](http://localhost:8080/). Use HTTP for consistent browser storage. There are no build steps, analytics, third-party assets or API keys.
+The app keeps uploads in memory. Refreshing or clearing the workspace discards them. It does not send files to a server. No model is connected, so model analysis and answer templates remain pending. Screenshots with files use temporary test fixtures only.
 
-### Verify
+## Run locally
 
-Run `node --test tests/practice.test.cjs` with Node.js 20 or later. Follow the [walkthrough](tests/acceptance.md) in a fresh browser profile. The [progress example](design/progress.jpg) shows two completed sets and six checked answers. Repeated attempts count in the weekly chart, while subject progress counts distinct questions. The last 100 completed sets stay on this browser only.
+From the repository root run `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:8080/). If using the standalone ZIP, serve its extracted directory instead. Use HTTP for PDF module loading. There is no build step.
 
-### Deploy
+## Model handoff
 
-Publish **only the contents of `docs/`** to a static host. With GitHub Pages enabled, select the approved branch and `/docs` in Settings → Pages → Deploy from a branch. The [owner preview](https://examination-helper-eh1.lrunze649.chatgpt.site) is a separate deployment and does not follow Git pushes. Keep the private repository and site access settings separate.
+`docs/plan.js` exposes `Planner.build(files, goal)` and `Planner.run(plan, adapter, { signal, onProgress })`. The shipped UI calls only the former. A future backend can use the same module through CommonJS. Do not place keys in static assets. Rebuild and validate any client-supplied task graph on the server before execution.
 
-Changes for this task stay on `#1-Website-Build`. Review against the [CSE404 workflow](https://webdev.cse.buffalo.edu/cse404/guidelines/) before opening a pull request into `dev`.
+Each `adapter.generate(request, { signal })` call receives a task ID, role, system instruction, editable instruction, dependency results, optional single source chunk and an output budget. Route the instruction role to the auxiliary model and route the analysis and template roles to the agreed base model. Return an object with nonempty `text` and a `citations` array of supplied chunk IDs. The runner rejects unknown references, empty results, oversized outputs and missing dependencies. It checks source IDs, not factual accuracy. The tests inject a local stub. No model calls or credentials are required.
+
+The plan uses file boundaries, up to 4,000 UTF-16 code units and 32 fragments per chunk. It groups large merges four at a time and schedules up to three concurrent tasks. These are prototype limits. The service must still enforce provider-specific token budgets and output validation. Model-generated results should be reviewed against cited sources.
+
+## Limits and verification
+
+Text extraction omits images, scans, chart interpretation and speaker notes. Legacy PPT support is best effort. Re-export unsupported or encrypted documents as ordinary PPTX or text PDF. The workspace accepts at most 20 files, 40 MB each, 1.5 million text units per file and 3 million total. Large files can be slow on mobile.
+
+Run `node --test tests/plan.test.cjs` with Node.js 22 or later. Local browser checks cover importing a two-slide PPTX with a DOCX syllabus and a PDF, following citations, editing and downloading a plan, removing scope, clearing state, invalid files and mobile sizing.
+
+## Hosting and dependencies
+
+Publish the contents of `docs/` on a static host serving JavaScript modules with the correct MIME type. On GitHub Pages the source directory can be `/docs` if enabled for this repository. The private preview is deployed separately. Only upload code, never a student's exported task bundle.
+
+Browser libraries are served locally with their licenses under `docs/vendor/` — fflate 0.8.4 (Office ZIP), SheetJS CFB 1.2.2 (legacy compound files), and Mozilla PDF.js 6.5.438 with its worker and CMaps. No CDN is required.
+
+Keep #1 changes on `#1-Website-Build`. Follow the [CSE404 development workflow](https://webdev.cse.buffalo.edu/cse404/guidelines/) for review before a PR to `dev`.

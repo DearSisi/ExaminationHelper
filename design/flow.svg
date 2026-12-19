@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820">
+<title>AI4Examination 从上传到答题模板的交互与数据流</title>
+<defs>
+ <style>text{font:16px 'Microsoft YaHei','PingFang SC',sans-serif;fill:#485169}.h{font-size:30px;font-weight:bold;fill:#1d213c}.t{font-size:19px;font-weight:bold;fill:#242647}.v{fill:#5b49d3;font-weight:bold}.s{font-size:14px}.frame{fill:white;stroke:#d9ddeb;stroke-width:1.5}.soft{fill:#f1efff}.wire{fill:none;stroke:#7664de;stroke-width:2;marker-end:url(#arrow)}.future{fill:#fcfcff;stroke:#9fa7c1;stroke-width:1.5;stroke-dasharray:6 5}</style>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#7664de"/></marker>
+</defs>
+<rect width="1280" height="820" fill="#f6f7fb"/>
+<text x="48" y="57" class="h">AI4Examination　复习工作台</text>
+<text x="48" y="94">#1 Website Build　｜　实线区域可在浏览器本地完成。虚线区域需接入模型后执行。</text>
+<g transform="translate(48 130)">
+ <rect class="frame" width="430" height="307" rx="18"/>
+ <text class="t" x="25" y="40">上传资料与目标</text>
+ <rect class="soft" x="24" y="62" width="382" height="78" rx="12"/>
+ <text x="215" y="93" text-anchor="middle" class="v">拖放或选择文件</text>
+ <text x="215" y="120" text-anchor="middle" class="s">PPT / PPTX / PDF / DOCX / TXT / MD</text>
+ <text x="25" y="174">核对原文</text><text x="146" y="174">按幻灯片、页或段落定位</text>
+ <text x="25" y="211">标注用途</text><text x="146" y="211">课程资料或课程大纲</text>
+ <text x="25" y="248">复习目标</text><text x="146" y="248">自然语言输入，可选</text>
+ <text x="25" y="282" class="v">无有效文件时禁止继续</text>
+</g>
+<path class="wire" d="M489 285H548"/>
+<g transform="translate(560 130)">
+ <rect class="frame" width="672" height="307" rx="18"/>
+ <text class="t" x="25" y="40">核对分析计划</text>
+ <rect class="soft" x="24" y="62" width="215" height="216" rx="12"/>
+ <text x="42" y="94" class="v">资料索引</text>
+ <text x="42" y="131">文件名与用途</text><text x="42" y="165">资料块编号</text><text x="42" y="199">原文位置</text>
+ <text x="42" y="253" class="s">点选查看对应证据</text>
+ <text x="266" y="94" class="v">编辑指令草稿</text>
+ <text x="266" y="126">复习目标、资料边界、输出要求</text>
+ <text x="266" y="167" class="v">审阅任务依赖</text>
+ <text x="266" y="199">每块独立分配，缺少大纲时跳过范围提取</text>
+ <rect x="266" y="226" width="167" height="44" rx="10" fill="#5b49d3"/>
+ <text x="349" y="254" text-anchor="middle" style="fill:white">导出任务包</text>
+ <text x="453" y="254" class="s">JSON 含原文与指令</text>
+</g>
+<text x="48" y="488" class="t">预留模型接口　　Planner.run → adapter.generate</text>
+<g transform="translate(48 520)">
+ <rect class="future" y="39" width="211" height="118" rx="14"/>
+ <text x="20" y="77" class="v">辅助模型</text><text x="20" y="108">改写复习指令</text><text x="20" y="135" class="s">保留目标与资料边界</text>
+ <rect class="future" x="273" width="236" height="87" rx="14"/>
+ <text x="292" y="34" class="v">大纲 Agent（可选）</text><text x="292" y="63">提取范围与评分要求</text>
+ <rect class="future" x="273" y="116" width="236" height="87" rx="14"/>
+ <text x="292" y="149" class="v">资料 Agent × N</text><text x="292" y="178">按块读取并标注来源</text>
+ <rect class="future" x="571" y="39" width="227" height="118" rx="14"/>
+ <text x="592" y="77" class="v">分层合并</text><text x="592" y="108">去重、保留冲突</text><text x="592" y="135" class="s">核对资料块引用</text>
+ <rect class="future" x="861" y="39" width="323" height="118" rx="14"/>
+ <text x="882" y="77" class="v">Base LLM</text><text x="882" y="108">按主题输出答题模板</text><text x="882" y="135" class="s">适用条件、步骤、易错点、证据与缺口</text>
+ <path class="wire" d="M211 97h30V44h28M241 97v62h28M392 87v25M509 44h32v53h26M509 159h32V97M798 97h58"/>
+</g>
+<text x="48" y="777" class="s">当前边界　　不发送课程文件，不执行模型任务。刷新或清空后取消引用，移除文件后重新生成计划。</text>
+</svg>
