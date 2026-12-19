@@ -80,6 +80,12 @@ select{appearance:none;background:#f7f8fc url("./chevron.svg") no-repeat right 1
 #instruction{font-size:.95rem;border:1px solid var(--line)}
 .job{display:grid;grid-template-columns:114px 1fr;font-size:.94rem;gap:10px;margin-top:16px}
 .job p,#body p{color:#545f79}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+summary{color:var(--violet);cursor:pointer;font-size:.93rem;font-weight:600}
+.taskList{margin:16px 0 0;max-height:360px;overflow:auto;gap:10px}
+.taskList li{display:grid;gap:3px;background:#f7f8fc;padding:12px;border-radius:10px;font-size:.9rem}
+.taskList li:before{display:none}
+.taskList .link{text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
 .stack .notice{margin-bottom:0}
 dialog{max-width:min(700px,92%);width:100%;max-height:85vh;color:inherit}
 dialog::backdrop{background:#17163466;backdrop-filter:blur(3px)}

@@ -110,7 +110,8 @@ const Extract = (() => {
     if(location.protocol==='file:') error('PDF 解析需要通过网站打开，或将文字另存为 TXT。');
     const lib=await import('./vendor/pdf.min.mjs');
     lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',document.baseURI).href;
-    const task=lib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true,disableAutoFetch:true});
+    const task=lib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true,disableAutoFetch:true,
+      cMapUrl:new URL('./vendor/cmaps/',document.baseURI).href,cMapPacked:true});
     try{
       const doc=await task.promise, pages=[];
       if(doc.numPages>1200) error('PDF 超过 1200 页，请拆分。');

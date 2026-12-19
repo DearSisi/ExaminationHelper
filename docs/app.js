@@ -24,6 +24,11 @@ const button=(act,text,cls='link')=>`<button data-act="${act}" class="${cls}">${
 const dialog=$('dialog');
 let files=[], plan=null, busy=false, errors=[], timer;
 const roles=Planner.roles;
+function discardPlan(){
+  plan=null;
+  $('#instruction').value='';
+  for(const selector of ['#index','#summary','#jobs']) $(selector).replaceChildren();
+}
 function say(text){
   $('#live').textContent=text;clearTimeout(timer);
   timer=setTimeout(()=>$('#live').textContent='',3500);
@@ -61,7 +66,7 @@ function renderFiles(){
 function units(f){return ['txt','md','docx'].includes(f.type)?'段':'页';}
 async function ingest(incoming){
   if(busy||!incoming.length||$('#workspace').hidden) return;
-  busy=true; errors=[]; plan=null; renderFiles();
+  busy=true; errors=[]; discardPlan(); renderFiles();
   try{
     for(const file of incoming){
       if(files.length>=20){errors.push('一次最多保留 20 个文件。');break;}
@@ -83,11 +88,11 @@ for(const type of ['dragenter','dragover','dragleave','drop']) document.addEvent
 $('#goal').oninput=()=>{
   $('#length').textContent=$('#goal').value.length+' / 800';
   action('reset').hidden=!(files.length||errors.length||$('#goal').value);
-  plan=null;
+  discardPlan();
 };
 $('#fileList').onchange=e=>{
   if(!e.target.matches('select'))return;
-  files[Number(e.target.dataset.index)].role=e.target.value;plan=null;status();
+  files[Number(e.target.dataset.index)].role=e.target.value;discardPlan();status();
 };
 function openPage(i,j=0){
   const f=files[i],p=f.pages[j];
@@ -118,6 +123,14 @@ function review(){
     ['资料 Agent',study?study+' 个独立任务。按块提取概念、解题依据与资料缺口。':'没有课件，仅处理大纲明确列出的内容。'],
     ['汇总 Agent','分层归并证据，交由 Base LLM 按主题整理答题步骤与出处。']
   ].map(([name,detail])=>`<div class="job"><b>${name}</b><p>${detail}</p></div>`).join('');
+  const names={instruction:'改写复习指令',scope:'读取大纲',scopeSummary:'汇总考试范围',study:'分析资料块',merge:'归并分块证据',template:'生成答题模板'};
+  const detail=plan.tasks.map(t=>{
+    const idx=plan.chunks.findIndex(c=>c.id===t.source);
+    const source=plan.chunks[idx];
+    const link=source?button('chunk:'+idx,esc(source.name)+' · '+t.source):'';
+    return `<li><b>${t.id}　${names[t.role]}</b>${link}<small>${t.dependsOn.length?'依赖任务　'+t.dependsOn.join('、'):'输入　复习目标与指令草稿'}</small></li>`;
+  }).join('');
+  $('#jobs').insertAdjacentHTML('beforeend',`<details><summary>查看 ${plan.tasks.length} 个任务的输入与依赖</summary><ol class="taskList">${detail}</ol></details>`);
   $('#planTitle').focus();window.scrollTo(0,0);
 }
 function download(){
@@ -132,14 +145,14 @@ document.addEventListener('click',e=>{
   const [act,x,y]=el.dataset.act.split(':');const i=Number(x);
   switch(act){
     case 'browse':$('#files').click();break;
-    case 'remove':files.splice(i,1);errors=[];plan=null;renderFiles();break;
+    case 'remove':files.splice(i,1);errors=[];discardPlan();renderFiles();break;
     case 'read':openPage(i);break;
     case 'page':openPage(i,Number(y));break;
     case 'chunk':openChunk(i);break;
     case 'close':dialog.close();break;
     case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对分析计划</h3><p>填写复习目标后生成计划。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。当前没有连接模型，不会生成答题模板。</p><h3>资料只保留在当前页面</h3><p>本页不会把课程资料发送到服务器。刷新、关闭页面或清空工作区后无法恢复。导出包需自行保管。</p>');break;
     case 'reset':show('清空工作区？','<p>将移除本页的文件、复习目标和分析计划。电脑上的原文件不会受影响。</p><div class="actions">'+button('close','取消')+button('confirm','确认清空','primary')+'</div>');break;
-    case 'confirm':dialog.close();files=[];errors=[];plan=null;$('#goal').value='';$('#goal').oninput();$('#instruction').value='';$('#index').replaceChildren();$('#jobs').replaceChildren();renderFiles();break;
+    case 'confirm':dialog.close();files=[];errors=[];$('#goal').value='';$('#goal').oninput();renderFiles();break;
     case 'plan':review();break;
     case 'back':$('#workspace').hidden=false;$('#review').hidden=true;action('plan').focus({preventScroll:true});window.scrollTo(0,0);break;
     case 'restore':$('#instruction').value=plan.instruction=Planner.build(files,$('#goal').value).instruction;break;
