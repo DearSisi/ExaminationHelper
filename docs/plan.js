@@ -67,7 +67,7 @@ const Planner = (() => {
     merge:'归并同主题的证据和分歧，保留来源，避免重复。不得补造细节。',
     template:'按主题生成有来源的答题模板，区分已知条件、解题步骤、限制和资料缺口。'
   };
-  // Adapter contract for a future trusted backend. This function is never called by the static UI.
+  // Provider-neutral scheduler. The browser adapter serializes access to one local GPU.
   async function run(plan,adapter,{signal,onProgress=()=>{}}={}){
     if(typeof adapter?.generate!=='function') throw Error('Base LLM 未接入');
     const completed=new Map(), pending=new Set(plan.tasks);

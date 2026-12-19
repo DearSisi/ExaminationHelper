@@ -112,13 +112,13 @@ function review(){
   if(!files.length||busy)return;
   plan??=Planner.build(files,$('#goal').value);
   $('#workspace').hidden=true;$('#review').hidden=false;
-  $('#summary').textContent=files.length+' 个文件 · '+plan.chunks.length+' 个资料块 · '+plan.tasks.length+' 个待执行任务';
+  $('#summary').textContent=files.length+' 个文件 · '+plan.chunks.length+' 个资料块 · '+plan.tasks.length+' 个计划任务';
   $('#instruction').value=plan.instruction;
   $('#index').innerHTML=files.map((f,i)=>`<div class="source"><strong>${esc(f.name)}</strong><small>${roles[f.role]} · ${fmt(f.size)} 字符</small>${plan.chunks.map((c,n)=>i===c.fileIndex?button('chunk:'+n,`<b>${c.id}</b> ${span(c)}`,'chunk'):'').join('')}</div>`).join('');
   const scope=plan.chunks.filter(c=>c.role==='syllabus').length;
   const study=plan.chunks.length-scope;
   $('#jobs').innerHTML=[
-    ['指令改写','已生成本地草稿，等待辅助模型改写。'],
+    ['指令改写','已生成本地草稿，运行时由本地模型改写。'],
     ['大纲 Agent',scope?scope+' 个大纲块。只提取明确的范围和评分要求。':'已跳过。没有上传大纲，不推断考试范围。'],
     ['资料 Agent',study?study+' 个独立任务。按块提取概念、解题依据与资料缺口。':'没有课件，仅处理大纲明确列出的内容。'],
     ['汇总 Agent','分层归并证据，交由 Base LLM 按主题整理答题步骤与出处。']
@@ -150,7 +150,7 @@ document.addEventListener('click',e=>{
     case 'page':openPage(i,Number(y));break;
     case 'chunk':openChunk(i);break;
     case 'close':dialog.close();break;
-    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对分析计划</h3><p>填写复习目标后生成计划。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。当前没有连接模型，不会生成答题模板。</p><h3>资料只保留在当前页面</h3><p>本页不会把课程资料发送到服务器。刷新、关闭页面或清空工作区后无法恢复。导出包需自行保管。</p>');break;
+    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对分析计划</h3><p>填写复习目标后生成计划。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。选择启动本地分析后，浏览器会下载模型并在本机逐块分析。点击结果中的来源编号可查看原文。</p><h3>资料只保留在当前页面</h3><p>本页不会把课程资料发送到服务器。刷新、关闭页面或清空工作区后无法恢复。导出包需自行保管。</p>');break;
     case 'reset':show('清空工作区？','<p>将移除本页的文件、复习目标和分析计划。电脑上的原文件不会受影响。</p><div class="actions">'+button('close','取消')+button('confirm','确认清空','primary')+'</div>');break;
     case 'confirm':dialog.close();files=[];errors=[];$('#goal').value='';$('#goal').oninput();renderFiles();break;
     case 'plan':review();break;

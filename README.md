@@ -2,7 +2,7 @@
 
 Upload your lecture files and syllabus, state a revision goal, and review exactly what each analysis task will receive. The workspace starts empty. All course evidence comes from the current upload.
 
-[Private preview](https://examination-helper-eh1.lrunze649.chatgpt.site) · [Design notes](design/website-build.md) · [Editable flow](design/flow.svg) · [Mobile](design/mobile.jpg) · [Review screen](design/plan.jpg) · [Acceptance walkthrough](tests/acceptance.md)
+[Local study preview](https://exam-helper-study.dongdong818.chatgpt.site) · [Interaction mockup](design/local-study.svg) · [Model acceptance tests](design/local-study.md) · [Original private preview](https://examination-helper-eh1.lrunze649.chatgpt.site) · [Design notes](design/website-build.md) · [Editable flow](design/flow.svg) · [Mobile](design/mobile.jpg) · [Review screen](design/plan.jpg) · [Acceptance walkthrough](tests/acceptance.md)
 
 ![Course material workspace](design/workspace.jpg)
 
@@ -12,17 +12,17 @@ Upload your lecture files and syllabus, state a revision goal, and review exactl
 2. Enter an optional goal. Generate a local plan and edit its instruction draft. Without a syllabus, scope extraction is skipped and the instructions prohibit guessing exam scope, format or weighting.
 3. Inspect the source index, open each chunk at the original slide, page or paragraph, and expand task dependencies. Export JSON only when ready. The export contains the extracted text, file names and goal. Treat it as course material.
 
-The app keeps uploads in memory. Refreshing or clearing the workspace discards them. It does not send files to a server. No model is connected, so model analysis and answer templates remain pending. Screenshots with files use temporary test fixtures only.
+The app keeps uploads in memory. Refreshing or clearing the workspace discards them. It does not send files to a server. Choose 启动本地分析 to run Qwen2.5-1.5B-Instruct with WebGPU. The first run downloads approximately 1 GB of model assets from Hugging Face and GitHub. The browser can cache weights. Without WebGPU the planner remains available. Screenshots with files use temporary test fixtures only.
 
 ## Run locally
 
-From the repository root run `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:8080/). If using the standalone ZIP, serve its extracted directory instead. Use HTTP for PDF module loading. There is no build step.
+From the repository root run `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:8080/). For the ZIP, run the same command from the extracted project root. Use HTTP for PDF module loading. There is no build step.
 
 ## Model handoff
 
-`docs/plan.js` exposes `Planner.build(files, goal)` and `Planner.run(plan, adapter, { signal, onProgress })`. The shipped UI calls only the former. A future backend can use the same module through CommonJS. Do not place keys in static assets. Rebuild and validate any client-supplied task graph on the server before execution.
+`docs/plan.js` exposes `Planner.build(files, goal)` and `Planner.run(plan, adapter, { signal, onProgress })`. study.js runs the plan through inference.mjs in a dedicated worker. Each role uses a fresh chat context on the same engine. A future backend can use the same module through CommonJS. Do not place keys in static assets. Rebuild and validate any client-supplied task graph on the server before execution.
 
-Each `adapter.generate(request, { signal })` call receives a task ID, role, system instruction, editable instruction, dependency results, optional single source chunk and an output budget. Route the instruction role to the auxiliary model and route the analysis and template roles to the agreed base model. Return an object with nonempty `text` and a `citations` array of supplied chunk IDs. The runner rejects unknown references, empty results, oversized outputs and missing dependencies. It checks source IDs, not factual accuracy. The tests inject a local stub. No model calls or credentials are required.
+Each `adapter.generate(request, { signal })` call receives a task ID, role, system instruction, editable instruction, dependency results, optional single source chunk and an output budget. A future adapter can optionally route instruction rewriting to a separate auxiliary model. Return an object with nonempty `text` and a `citations` array of supplied chunk IDs. The runner rejects unknown references, empty results, oversized outputs and missing dependencies. It checks source IDs, not factual accuracy. The tests inject a local stub. No model calls or credentials are required.
 
 The plan uses file boundaries, up to 4,000 UTF-16 code units and 32 fragments per chunk. It groups large merges four at a time and schedules up to three concurrent tasks. These are prototype limits. The service must still enforce provider-specific token budgets and output validation. Model-generated results should be reviewed against cited sources.
 
@@ -30,7 +30,7 @@ The plan uses file boundaries, up to 4,000 UTF-16 code units and 32 fragments pe
 
 Text extraction omits images, scans, chart interpretation and speaker notes. Legacy PPT support is best effort. Re-export unsupported or encrypted documents as ordinary PPTX or text PDF. The workspace accepts at most 20 files, 40 MB each, 1.5 million text units per file and 3 million total. Large files can be slow on mobile.
 
-Run `node --test tests/plan.test.cjs` with Node.js 22 or later. Local browser checks cover importing a two-slide PPTX with a DOCX syllabus and a PDF, following citations, editing and downloading a plan, removing scope, clearing state, invalid files and mobile sizing.
+Run `node --test tests/*.test.cjs` with Node.js 22 or later. Local browser checks cover importing a two-slide PPTX with a DOCX syllabus and a PDF, following citations, editing and downloading a plan, removing scope, clearing state, invalid files and mobile sizing.
 
 ## Hosting and dependencies
 

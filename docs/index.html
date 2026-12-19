@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f8fc">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self' blob:; img-src 'self' data:; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data:; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>复习工作台 · AI4Examination</title>
 <link rel="icon" href="./mark.svg">
 <link rel="stylesheet" href="./style.css">
@@ -13,6 +13,7 @@
 <script defer src="./extract.js"></script>
 <script defer src="./plan.js"></script>
 <script defer src="./app.js"></script>
+<script defer src="./study.js"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -22,7 +23,7 @@
 </div></header>
 <main class="wrap">
  <section id="workspace" aria-labelledby="title">
-  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件与课程大纲，按你的复习目标组织分析任务。</p></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
+  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件和大纲，生成可逐条核对原文的答题模板。</p></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
   <div class="layout">
    <div class="left">
     <section class="panel upload">
@@ -44,8 +45,8 @@
    <aside class="panel workflow">
     <div class="row"><h2><i data-icon="flow"></i>分析流程</h2><span class="tag">Multi-Agent</span></div>
     <ol id="steps"></ol>
-    <div class="engine"><i data-icon="cpu"></i><b>Base LLM</b><span>未接入</span></div>
-    <p class="notice">当前可预览指令和资料分块，暂不生成答题模板。</p>
+    <div class="engine"><i data-icon="cpu"></i><b>Base LLM</b><span id="device">端侧运行</span></div>
+    <p class="notice">先核对资料和指令，再选择是否在本机运行 Qwen。</p>
     <button class="primary" disabled data-act="plan"><i data-icon="layers"></i>生成分析计划</button>
    </aside>
   </div>
@@ -60,8 +61,10 @@
     <textarea id="instruction" rows="6" maxlength="3200"></textarea>
     <small>本地规则生成，可直接修改。导出时会包含当前指令和资料原文。</small></section>
     <section class="panel"><h2><i data-icon="flow"></i>Agent 任务分配</h2><div id="jobs"></div></section>
-    <section class="panel"><div class="row"><h2><i data-icon="layers"></i>答题模板</h2><span class="tag idle">等待接入</span></div>
-    <p class="notice">Base LLM 尚未连接。当前计划没有发送给模型，也没有生成复习结论。</p></section>
+    <section class="panel study"><div class="row"><h2><i data-icon="layers"></i>答题模板</h2><span class="tag">Qwen 2.5 · 1.5B</span></div>
+    <p id="requirements" class="notice">首次启动会从 Hugging Face 和 GitHub 下载约 1 GB 的模型资源，需 WebGPU 和足够显存。课件留在本机，刷新会清空本次结果。</p>
+    <div class="launch"><button class="primary" id="run">启动本地分析</button><span role="status" id="state">尚未运行</span></div>
+    <progress id="meter" hidden aria-label="已完成任务"></progress><div id="answer"></div></section>
    </div>
   </div>
  </section>

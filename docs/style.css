@@ -113,3 +113,11 @@ dialog::backdrop{background:#17163466;backdrop-filter:blur(3px)}
 }
 @media(max-width:380px){.wrap{width:93%}.panel{padding:16px}.file select{padding-left:6px;padding-right:23px;background-position:right 5px center}.help{font-size:.8rem}.drop strong{font-size:.94rem}.tag{font-size:.75rem}.drop small{max-width:215px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.study{border-top:3px solid var(--violet)}
+.launch{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:18px}
+#state{font-size:.9rem;color:#544c87;flex:1 1 180px;overflow-wrap:anywhere}
+#meter{width:100%;height:8px;accent-color:var(--violet);margin-top:16px}
+.studyText{margin:20px 0 12px;padding:20px;border-radius:14px;background:#f6f5ff;white-space:pre-wrap;line-height:2;overflow-wrap:anywhere}
+.studyText button{background:#e5e1ff;text-decoration:underline;margin:0 4px;vertical-align:middle}
+#run:disabled{cursor:not-allowed}
+.stack>*{min-width:0}
