@@ -1,0 +1,43 @@
+<svg width="1280" height="912" viewBox="0 0 1280 912" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif"><title>AI4Examination · 复习结果交互设计稿（示意数据）</title><rect x="0" y="0" width="1280" height="912" rx="0" fill="#f6f7fb" stroke="none" /><rect x="0" y="0" width="1280" height="74" rx="0" fill="#fff" stroke="#e3e6f0" /><g transform="translate(80 17) scale(1)" fill="none"><rect x="1" y="1" width="38" height="38" rx="12" fill="#5b4ce0"/><path d="m8 25 12 6 12-6M8 20l12 6 12-6" fill="none" stroke="#d5ccff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="m7 14 13-6 13 6-13 6z" fill="white"/>
+</g><text x="132" y="46" text-anchor="start" fill="#1c2036" font-size="22" font-weight="700">AI4Examination</text>
+<path transform="translate(925 25)" stroke="#278372" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 12l2 2 5-5"/><text x="956" y="43" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">资料仅在本机处理</text>
+<path transform="translate(1102 25)" stroke="#626b83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.01"/><text x="1135" y="43" text-anchor="start" fill="#1c2036" font-size="15" font-weight="400">使用说明</text>
+<text x="80" y="116" text-anchor="start" fill="#5847d9" font-size="15" font-weight="600">返回工作台</text>
+<text x="80" y="163" text-anchor="start" fill="#1c2036" font-size="32" font-weight="700">复习计划</text>
+<text x="80" y="199" text-anchor="start" fill="#626b83" font-size="16" font-weight="400">2 个文件 · 4 个资料块 · 8 个任务 · 1 份章节卷 · 1 份综合卷</text>
+<rect x="1052" y="143" width="148" height="34" rx="8" fill="#5847d9" stroke="none" /><text x="1126" y="166" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">导出任务包</text>
+<rect x="80" y="232" width="332" height="447" rx="20" fill="#fff" stroke="#e3e6f0" /><path transform="translate(106 260)" stroke="#5847d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8 3h8l5 5v10H8zM16 3v5h5M3 7v15h13M11 12h6"/><text x="142" y="280" text-anchor="start" fill="#1c2036" font-size="20" font-weight="700">资料索引</text>
+<text x="108" y="333" text-anchor="start" fill="#1c2036" font-size="18" font-weight="600">Lecture.pptx</text>
+<text x="108" y="360" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">课程资料 · 21 页</text>
+<rect x="108" y="379" width="276" height="42" rx="8" fill="#f0eeff" stroke="none" /><text x="123" y="406" text-anchor="start" fill="#5847d9" font-size="15" font-weight="600">C1</text>
+<text x="162" y="406" text-anchor="start" fill="#1c2036" font-size="15" font-weight="400">幻灯片 1 至 10</text>
+<rect x="108" y="428" width="276" height="42" rx="8" fill="#f6f7fb" stroke="none" /><text x="123" y="455" text-anchor="start" fill="#5847d9" font-size="15" font-weight="600">C2</text>
+<text x="162" y="455" text-anchor="start" fill="#1c2036" font-size="15" font-weight="400">幻灯片 11 至 20</text>
+<rect x="108" y="477" width="276" height="42" rx="8" fill="#f6f7fb" stroke="none" /><text x="123" y="504" text-anchor="start" fill="#5847d9" font-size="15" font-weight="600">C3</text>
+<text x="162" y="504" text-anchor="start" fill="#1c2036" font-size="15" font-weight="400">幻灯片 21</text>
+<text x="108" y="566" text-anchor="start" fill="#1c2036" font-size="18" font-weight="600">syllabus.txt</text>
+<text x="108" y="592" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">课程大纲 · 1 段</text>
+<rect x="108" y="609" width="276" height="42" rx="8" fill="#f6f7fb" stroke="none" /><text x="123" y="636" text-anchor="start" fill="#5847d9" font-size="15" font-weight="600">C4</text>
+<text x="162" y="636" text-anchor="start" fill="#1c2036" font-size="15" font-weight="400">段落 1</text>
+<rect x="436" y="232" width="764" height="615" rx="20" fill="#fff" stroke="#e3e6f0" /><path transform="translate(466 260)" stroke="#5847d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/><text x="503" y="280" text-anchor="start" fill="#1c2036" font-size="20" font-weight="700">生成复习资料</text>
+<rect x="1021" y="252" width="151" height="34" rx="8" fill="#f0eeff" stroke="none" /><text x="1096.5" y="275" text-anchor="middle" fill="#5847d9" font-size="15" font-weight="600">Qwen 2.5 · 1.5B</text>
+<rect x="466" y="313" width="132" height="34" rx="8" fill="#5847d9" stroke="none" /><text x="532" y="336" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">重新分析</text>
+<text x="620" y="336" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">已完成 · 8 个任务</text>
+<rect x="466" y="368" width="704" height="6" rx="3" fill="#5847d9" stroke="none" /><text x="479" y="420" text-anchor="start" fill="#626b83" font-size="16" font-weight="600">考点讲解</text>
+<rect x="585" y="397" width="112" height="34" rx="8" fill="#f0eeff" stroke="none" /><text x="641" y="420" text-anchor="middle" fill="#5847d9" font-size="15" font-weight="600">例题与变式</text>
+<text x="717" y="420" text-anchor="start" fill="#626b83" font-size="16" font-weight="600">专项练习</text>
+<text x="836" y="420" text-anchor="start" fill="#626b83" font-size="16" font-weight="600">章节卷</text>
+<text x="955" y="420" text-anchor="start" fill="#626b83" font-size="16" font-weight="600">综合卷</text>
+<rect x="466" y="446" width="704" height="1" rx="0" fill="#e3e6f0" stroke="none" /><text x="466" y="492" text-anchor="start" fill="#1c2036" font-size="18" font-weight="700">例题与变式 1</text>
+<rect x="900" y="465" width="270" height="34" rx="8" fill="#f0eeff" stroke="none" /><text x="1035" y="488" text-anchor="middle" fill="#5847d9" font-size="15" font-weight="600">C1 · Lecture.pptx · 幻灯片 1 至 10</text>
+<text x="466" y="534" text-anchor="start" fill="#626b83" font-size="15" font-weight="600">课件原题</text>
+<text x="466" y="563" text-anchor="start" fill="#1c2036" font-size="17" font-weight="400">What is the mean of 2 and 4?</text>
+<text x="466" y="602" text-anchor="start" fill="#626b83" font-size="15" font-weight="600">解题过程</text>
+<text x="466" y="631" text-anchor="start" fill="#1c2036" font-size="17" font-weight="400">把两个数相加得到 6，再除以 2，算术平均数为 3。</text>
+<text x="466" y="670" text-anchor="start" fill="#626b83" font-size="15" font-weight="600">相似题 · 模型生成</text>
+<text x="466" y="699" text-anchor="start" fill="#1c2036" font-size="17" font-weight="400">将 4 改成 8，新的平均数是多少？</text>
+<rect x="466" y="725" width="704" height="46" rx="10" fill="#f6f7fb" stroke="none" /><text x="484" y="754" text-anchor="start" fill="#5847d9" font-size="16" font-weight="600">查看答案与解析</text>
+<text x="466" y="811" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">点击来源核对原文。模型可能出错。</text>
+<text x="1068" y="811" text-anchor="start" fill="#5847d9" font-size="15" font-weight="600">下载全部结果</text>
+<text x="80" y="881" text-anchor="start" fill="#626b83" font-size="14" font-weight="400">设计示意 · 文字及题目仅用于展示交互，实际内容由上传资料生成。</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg width="1280" height="840" viewBox="0 0 1280 840" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif"><title>AI4Examination · 复习工作台设计稿</title><rect x="0" y="0" width="1280" height="840" rx="0" fill="#f6f7fb" stroke="none" /><rect x="0" y="0" width="1280" height="74" rx="0" fill="#fff" stroke="#e3e6f0" /><g transform="translate(80 17) scale(1)" fill="none"><rect x="1" y="1" width="38" height="38" rx="12" fill="#5b4ce0"/><path d="m8 25 12 6 12-6M8 20l12 6 12-6" fill="none" stroke="#d5ccff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="m7 14 13-6 13 6-13 6z" fill="white"/>
+</g><text x="132" y="46" text-anchor="start" fill="#1c2036" font-size="22" font-weight="700">AI4Examination</text>
+<path transform="translate(925 25)" stroke="#278372" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 12l2 2 5-5"/><text x="956" y="43" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">资料仅在本机处理</text>
+<path transform="translate(1102 25)" stroke="#626b83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.01"/><text x="1135" y="43" text-anchor="start" fill="#1c2036" font-size="15" font-weight="400">使用说明</text>
+<text x="80" y="144" text-anchor="start" fill="#1c2036" font-size="32" font-weight="700">复习工作台</text>
+<text x="80" y="180" text-anchor="start" fill="#626b83" font-size="17" font-weight="400">上传课件，逐页梳理考点，从例题练习到综合模拟。</text>
+<rect x="80" y="216" width="710" height="339" rx="20" fill="#fff" stroke="#e3e6f0" /><path transform="translate(109 246)" stroke="#5847d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8 3h8l5 5v10H8zM16 3v5h5M3 7v15h13M11 12h6"/><text x="143" y="266" text-anchor="start" fill="#1c2036" font-size="20" font-weight="700">课程资料</text>
+<text x="690" y="265" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">0 个文件</text>
+<rect x="108" y="288" width="654" height="201" rx="14" fill="#f8f8ff" stroke="#b9b5ed" stroke-dasharray="6 5"/><g transform="translate(331 296) scale(0.8)" fill="none">
+<defs>
+<linearGradient id="a" x1=".15" y1="0" x2=".9" y2="1"><stop stop-color="#9788ff"/><stop offset="1" stop-color="#5041d1"/></linearGradient>
+<linearGradient id="b" x2=".25" y2="1"><stop stop-color="#a497ff"/><stop offset="1" stop-color="#6452e8"/></linearGradient>
+<linearGradient id="c" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eceaff"/></linearGradient>
+<filter id="s" x="-60%" y="-80%" width="220%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="128" cy="130" rx="74" ry="7" fill="#ac9bf8" opacity=".37" filter="url(#s)"/>
+<path d="M50 51a8 8 0 0 1 8-9h33l13 13h90q7 0 6 9l-7 59H70q-10 0-11-10z" fill="url(#a)" stroke="#6355d7" stroke-width="1.6"/>
+<g transform="rotate(-13 103 66)"><rect x="72" y="18" width="70" height="89" rx="7" fill="url(#c)" stroke="#b6acf0" stroke-width="1.5"/><rect x="82" y="30" width="27" height="26" rx="5" fill="#ff8868"/><path d="M95 35v9h9a9 9 0 1 1-9-9" fill="white"/><path d="M98 34a8 8 0 0 1 7 7h-7z" fill="#ffdbb9"/><path d="M83 66h45M83 74h34" stroke="#c7c3e7" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="rotate(12 151 62)"><rect x="119" y="13" width="68" height="96" rx="7" fill="url(#c)" stroke="#b6acf0" stroke-width="1.5"/><path d="M132 28h24" stroke="#7766ed" stroke-width="5" stroke-linecap="round"/><path d="M132 41h42M132 50h42M132 59h29" stroke="#c4c0e6" stroke-width="4" stroke-linecap="round"/></g>
+<path d="M60 76a7 7 0 0 1 7-8h128q10 0 8 10l-10 42q-2 8-11 8H73q-9 0-10-9Z" fill="url(#b)" stroke="#6f5be4" stroke-width="1.5"/>
+<path d="M65 70h131" stroke="#c7bfff" stroke-width="2" stroke-linecap="round"/>
+<path d="M132 85v25m-11-14 11-11 11 11" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37 39q0 10 10 11-10 0-10 11-1-10-11-11 10-1 11-11M216 24q0 15 14 16-14 1-14 16-1-15-15-16 14-1 15-16" fill="#aa96ff"/>
+<circle cx="225" cy="99" r="4" fill="#feaf7b"/><circle cx="54" cy="21" r="3.5" fill="#ffc09f"/>
+
+</g><text x="317" y="437" text-anchor="start" fill="#1c2036" font-size="18" font-weight="600">拖放文件到这里，或</text>
+<text x="485" y="437" text-anchor="start" fill="#5847d9" font-size="18" font-weight="700">选择文件</text>
+<text x="435" y="467" text-anchor="middle" fill="#626b83" font-size="14" font-weight="400">PPT / PPTX / PDF / DOCX / TXT / MD · 单个文件最多 40 MB</text>
+<path transform="translate(108 508)" stroke="#626b83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1"/><text x="140" y="526" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">可同时添加多份课件，课程大纲（syllabus）选填。</text>
+<rect x="80" y="575" width="710" height="211" rx="20" fill="#fff" stroke="#e3e6f0" /><path transform="translate(109 602)" stroke="#5847d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9Z"/><text x="143" y="622" text-anchor="start" fill="#1c2036" font-size="20" font-weight="700">复习侧重</text>
+<text x="726" y="621" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">选填</text>
+<rect x="108" y="646" width="654" height="112" rx="12" fill="#fdfdff" stroke="#e3e6f0" /><text x="125" y="677" text-anchor="start" fill="#626b83" font-size="16" font-weight="400">例如，多讲一讲课件中的计算题，标出最容易漏掉的步骤。</text>
+<text x="690" y="740" text-anchor="start" fill="#626b83" font-size="14" font-weight="400">0 / 800</text>
+<rect x="814" y="216" width="386" height="570" rx="20" fill="#fff" stroke="#e3e6f0" /><path transform="translate(842 246)" stroke="#5847d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M3 3h7v6H3zM14 15h7v6h-7zM6.5 9v7q0 2 2 2H14M10 6h6q2 0 2 2v7"/><text x="878" y="266" text-anchor="start" fill="#1c2036" font-size="20" font-weight="700">复习内容</text>
+<rect x="1077" y="239" width="96" height="34" rx="8" fill="#f0eeff" stroke="none" /><text x="1125" y="262" text-anchor="middle" fill="#5847d9" font-size="15" font-weight="600">自动生成</text>
+<path d="M865 330v228" stroke="#cecfde" stroke-width="2" stroke-dasharray="5 4"/><rect x="842" y="302" width="46" height="46" rx="13" fill="#f0eeff" stroke="none" /><path transform="translate(853 313)" stroke="#5847d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M5 2h10l4 4v16H5zM9 10h6m-6 4h6m-6 4h4"/><text x="906" y="320" text-anchor="start" fill="#1c2036" font-size="17" font-weight="700">考点讲解</text>
+<text x="906" y="346" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">梳理核心概念、适用条件和易错点</text>
+<rect x="842" y="378" width="46" height="46" rx="13" fill="#e9f3ff" stroke="none" /><path transform="translate(853 389)" stroke="#3378ca" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9Z"/><text x="906" y="396" text-anchor="start" fill="#1c2036" font-size="17" font-weight="700">例题与变式</text>
+<text x="906" y="422" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">拆解课件原题，再练一道相似题</text>
+<rect x="842" y="454" width="46" height="46" rx="13" fill="#e3f7f0" stroke="none" /><path transform="translate(853 465)" stroke="#178571" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8m-3 0V2m3 5h2"/><text x="906" y="472" text-anchor="start" fill="#1c2036" font-size="17" font-weight="700">考点专项练习</text>
+<text x="906" y="498" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">逐块自测，展开解析核对答案</text>
+<rect x="842" y="530" width="46" height="46" rx="13" fill="#fff0dd" stroke="none" /><path transform="translate(853 541)" stroke="#bd7225" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/><text x="906" y="548" text-anchor="start" fill="#1c2036" font-size="17" font-weight="700">章节卷与综合卷</text>
+<text x="906" y="574" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">先分单元练习，再做一套综合卷</text>
+<rect x="842" y="596" width="330" height="1" rx="0" fill="#e3e6f0" stroke="none" /><path transform="translate(842 618)" stroke="#626b83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><text x="875" y="637" text-anchor="start" fill="#1c2036" font-size="16" font-weight="600">多 Agent 分析</text>
+<text x="1108" y="637" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">端侧运行</text>
+<text x="842" y="671" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">每 10 页分块阅读，按单元组卷。只使用你</text>
+<text x="842" y="695" text-anchor="start" fill="#626b83" font-size="15" font-weight="400">上传的资料。</text>
+<rect x="842" y="712" width="330" height="50" rx="12" fill="#e7e5f8" stroke="none" /><path transform="translate(936 725)" stroke="#757198" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/><text x="971" y="744" text-anchor="start" fill="#635d86" font-size="17" font-weight="600">查看复习计划</text>
+</svg>
