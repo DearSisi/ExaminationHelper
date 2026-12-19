@@ -18,12 +18,12 @@
 <body>
 <header><div class="wrap top">
  <div class="brand"><img src="./mark.svg" alt="" width="36" height="36">AI4Examination</div>
- <span class="privacy"><i data-icon="shield"></i>仅本地处理</span>
+ <span class="privacy"><i data-icon="shield"></i>资料仅在本机处理</span>
  <button data-act="help" class="help"><i data-icon="help"></i>使用说明</button>
 </div></header>
 <main class="wrap">
  <section id="workspace" aria-labelledby="title">
-  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件和大纲，生成可逐条核对原文的答题模板。</p></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
+  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件，逐页梳理考点，从例题练习到综合模拟。</p></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
   <div class="layout">
    <div class="left">
     <section class="panel upload">
@@ -38,33 +38,34 @@
      <p class="hint" id="hint"><i data-icon="info"></i>可同时添加多份课件，并将 syllabus 标为课程大纲。</p>
     </section>
     <section class="panel goal">
-     <div class="row"><h2><label for="goal"><i data-icon="edit"></i>复习目标</label></h2><small>选填</small></div>
-     <div class="field"><textarea id="goal" maxlength="800" rows="3" placeholder="例如，结合大纲梳理期末重点，按主题整理答题步骤和易错点。"></textarea><small id="length">0 / 800</small></div>
+     <div class="row"><h2><label for="goal"><i data-icon="edit"></i>复习侧重</label></h2><small>选填</small></div>
+     <div class="field"><textarea id="goal" maxlength="800" rows="3" placeholder="例如，多讲一讲课件中的计算题，标出最容易漏掉的步骤。"></textarea><small id="length">0 / 800</small></div>
     </section>
    </div>
    <aside class="panel workflow">
-    <div class="row"><h2><i data-icon="flow"></i>分析流程</h2><span class="tag">Multi-Agent</span></div>
+    <div class="row"><h2><i data-icon="flow"></i>复习内容</h2><span class="tag">自动生成</span></div>
     <ol id="steps"></ol>
-    <div class="engine"><i data-icon="cpu"></i><b>Base LLM</b><span id="device">端侧运行</span></div>
-    <p class="notice">先核对资料和指令，再选择是否在本机运行 Qwen。</p>
-    <button class="primary" disabled data-act="plan"><i data-icon="layers"></i>生成分析计划</button>
+    <div class="engine"><i data-icon="cpu"></i><b>多 Agent 分析</b><span id="device">端侧运行</span></div>
+    <p class="notice">每 10 页分块阅读，按单元组卷。只使用你上传的资料。</p>
+    <button class="primary" disabled data-act="plan"><i data-icon="layers"></i>查看复习计划</button>
    </aside>
   </div>
  </section>
  <section id="review" hidden>
-  <div class="heading"><div><button class="link back" data-act="back">返回工作台</button><h1 tabindex="-1" id="planTitle">分析计划</h1><p id="summary"></p></div>
+  <div class="heading"><div><button class="link back" data-act="back">返回工作台</button><h1 tabindex="-1" id="planTitle">复习计划</h1><p id="summary"></p></div>
   <button class="primary" data-act="export"><i data-icon="download"></i>导出任务包</button></div>
   <div class="reviewGrid">
    <aside class="panel toc"><h2><i data-icon="files"></i>资料索引</h2><div id="index"></div></aside>
    <div class="stack">
-    <section class="panel"><div class="row"><h2><label for="instruction"><i data-icon="edit"></i>指令草稿</label></h2><button class="link" data-act="restore">恢复草稿</button></div>
-    <textarea id="instruction" rows="6" maxlength="3200"></textarea>
-    <small>本地规则生成，可直接修改。导出时会包含当前指令和资料原文。</small></section>
-    <section class="panel"><h2><i data-icon="flow"></i>Agent 任务分配</h2><div id="jobs"></div></section>
-    <section class="panel study"><div class="row"><h2><i data-icon="layers"></i>答题模板</h2><span class="tag">Qwen 2.5 · 1.5B</span></div>
+    <section class="panel study"><div class="row"><h2><i data-icon="layers"></i>生成复习资料</h2><span class="tag">Qwen 2.5 · 1.5B</span></div>
     <p id="requirements" class="notice">首次启动会从 Hugging Face 和 GitHub 下载约 1 GB 的模型资源，需 WebGPU 和足够显存。课件留在本机，刷新会清空本次结果。</p>
     <div class="launch"><button class="primary" id="run">启动本地分析</button><span role="status" id="state">尚未运行</span></div>
     <progress id="meter" hidden aria-label="已完成任务"></progress><div id="answer"></div></section>
+
+    <section class="panel"><div class="row"><h2><label for="instruction"><i data-icon="edit"></i>指令草稿</label></h2><button class="link" data-act="restore">恢复草稿</button></div>
+    <textarea id="instruction" rows="5" maxlength="3200"></textarea>
+    <small>修改指令可调整复习侧重。导出的任务包包含原文和指令。</small></section>
+    <section class="panel"><h2><i data-icon="flow"></i>Agent 任务分配</h2><div id="jobs"></div></section>
    </div>
   </div>
  </section>

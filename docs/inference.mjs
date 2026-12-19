@@ -8,7 +8,7 @@ function format(role) {
       return "concept 为考点讲解，example 为逐字原题，solution 为解法，variant 与 variantAnswer 为变式及解析，question 与 answer 为独立专项题及解析。缺少原题时相关四项填空字符串。总计不超过 550 字。";
     case "chapter":
     case "final":
-      return "questions 每项包含 question 题干、answer 解法和 source 单个课件编号，如 C1，不加方括号。尽量选不同来源。资料不足则在题目及答案中标明。生成 " +
+      return "questions 每项包含 question 题干、answer 解法和 source 单个课件编号，严格从 allowed 选择，不加方括号。尽量选不同来源。资料不足则在题目及答案中标明。生成 " +
         (role === "chapter" ? "3" : "5") + " 题，总计不超过 700 字。";
     default:
       return "text 为摘要，citations 为实际使用的 allowed 编号数组。没有来源时数组为空。不超过 220 字。";

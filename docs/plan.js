@@ -92,13 +92,16 @@ const Planner = (() => {
     study:['concept','example','solution','variant','variantAnswer','question','answer'],
     paper:['question','answer','source']
   };
-  function schema(role){
+  function schema(role,allowed){
     function record(keys){
       return {type:'object',properties:Object.fromEntries(keys.map(k=>[k,{type:'string'}])),required:keys};
     }
     if(role==='study') return record(fields.study);
-    if(role==='chapter'||role==='final')
-      return {type:'object',properties:{questions:{type:'array',items:record(fields.paper)}},required:['questions']};
+    if(role==='chapter'||role==='final'){
+      const item=record(fields.paper);
+      item.properties.source.enum=allowed;
+      return {type:'object',properties:{questions:{type:'array',items:item}},required:['questions']};
+    }
     return {type:'object',properties:{text:{type:'string'},citations:{type:'array',items:{type:'string'}}},required:['text','citations']};
   }
   function validate(t,a,source,allowed){
@@ -112,7 +115,7 @@ const Planner = (() => {
       if(example && (!source.parts.some(p=>normalize(p.text).includes(example)) ||
         !has(a,['solution','variant','variantAnswer']))) fail();
       if(!example && [a.solution,a.variant,a.variantAnswer].some(s=>s.trim())) fail();
-      return {text:a.concept+'\n'+a.question+'\n'+a.answer,citations:[source.id],note:a};
+      return {text:[a.concept,a.solution,a.question,a.answer].filter(Boolean).join('\n'),citations:[source.id],note:a};
     }
     if(t.role==='chapter'||t.role==='final'){
       if(!Array.isArray(a.questions)||!a.questions.length||a.questions.length>10) fail();
@@ -149,7 +152,7 @@ const Planner = (() => {
           for(const id of allowed) if(sources.get(id).role==='syllabus') allowed.delete(id);
         }
         const response=await adapter.generate({
-          task:t.id,role:t.role,system:prompts[t.role],schema:schema(t.role),allowed:[...allowed],
+          task:t.id,role:t.role,system:prompts[t.role],schema:schema(t.role,[...allowed]),allowed:[...allowed],
           instruction:t.role==='instruction'?plan.instruction:'以改写后的复习目标为侧重。',inputs,source
         },{signal});
         signal?.throwIfAborted();
@@ -157,7 +160,7 @@ const Planner = (() => {
         pending.delete(t);onProgress(t.id);
       }));
     }
-    const notes=plan.units.flatMap(u=>u.sources.map(id=>({source:id,...completed.get('A'+id).note})));
+    const notes=plan.units.flatMap(u=>u.sources.map(id=>({...completed.get('A'+id).note,source:id})));
     const chapters=plan.units.map(u=>({...u,questions:completed.get(u.id).questions}));
     return {notes,chapters,final:completed.get('T').questions,scope:completed.get('G')};
   }

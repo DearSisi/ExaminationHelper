@@ -39,18 +39,20 @@ function show(title,html){
   dialog.scrollTop=0;
 }
 function status(){
-  const have=files.length>0,scope=files.some(f=>f.role==='syllabus');
+  const have=files.length>0;
   $('#count').textContent=busy?'正在读取…':files.length+' 个文件';
   $('#drop').classList.toggle('compact',have);
   $('#drop').disabled=busy;
-  action('plan').disabled=busy||!have;
+  const ready=files.some(f=>f.role==='material');
+  action('plan').disabled=busy||!ready;
+  $('#hint').lastChild.textContent=have&&!ready?'请再添加课件。大纲只用于核对考试范围。':have?'点击文件名核对原文。图片、扫描件和图表含义不自动识别。':'可同时添加多份课件，课程大纲（syllabus）选填。';
   action('reset').hidden=!(have||errors.length||$('#goal').value);
   action('reset').disabled=busy;
   $('#steps').innerHTML=[
-    ['edit','复习指令改写','将你的目标整理成结构化指令'],
-    ['scope','大纲范围提取',have&&!scope?'未添加大纲，将跳过此步':'提取考试范围与学习要求'],
-    ['split','多 Agent 分块分析',have?'按来源分为 '+Planner.chunkFiles(files).length+' 块，分别安排任务':'按资料长度拆分，分配独立任务'],
-    ['layers','答题模板汇总','合并各块证据，保留原文出处']
+    ['text','考点讲解','梳理核心概念、适用条件和易错点'],
+    ['edit','例题与变式','拆解课件原题，再练一道相似题'],
+    ['scope','考点专项练习','逐块自测，展开解析核对答案'],
+    ['layers','章节卷与综合卷','先分单元练习，再做一套综合卷']
   ].map(([key,title,desc])=>`<li><span class="node">${svg(key)}</span><div><strong>${title}</strong><small>${desc}</small></div></li>`).join('');
 }
 function renderFiles(){
@@ -61,7 +63,7 @@ function renderFiles(){
     <select aria-label="${esc(f.name)} 的用途" data-index="${i}" ${busy?'disabled':''}>${Object.entries(roles).map(([v,label])=>`<option value="${v}" ${v===f.role?'selected':''}>${label}</option>`).join('')}</select>
     <button data-act="remove:${i}" class="remove" aria-label="移除 ${esc(f.name)}" ${busy?'disabled':''}>${svg('close')}</button></div>`).join('');
   $('#alerts').innerHTML=errors.map(e=>'<p>'+esc(e)+'</p>').join('');
-  $('#hint').lastChild.textContent=files.length?'点击文件名核对原文。图片、扫描件和图表含义不自动识别。':'可同时添加多份课件，并将 syllabus 标为课程大纲。';
+
 }
 function units(f){return ['txt','md','docx'].includes(f.type)?'段':'页';}
 async function ingest(incoming){
@@ -109,10 +111,10 @@ function openChunk(index){
   show(c.id+' · '+c.name,c.parts.map(p=>`<div class="piece">${button('page:'+c.fileIndex+':'+p.pageIndex,esc(p.label)+' · 查看原文')}<pre>${esc(p.text)}</pre></div>`).join(''));
 }
 function review(){
-  if(!files.length||busy)return;
+  if(!files.some(f=>f.role==='material')||busy)return;
   plan??=Planner.build(files,$('#goal').value);
   $('#workspace').hidden=true;$('#review').hidden=false;
-  $('#summary').textContent=files.length+' 个文件 · '+plan.chunks.length+' 个资料块 · '+plan.tasks.length+' 个计划任务';
+  $('#summary').textContent=files.length+' 个文件 · '+plan.chunks.length+' 个资料块 · '+plan.tasks.length+' 个任务 · '+plan.units.length+' 份章节卷 · 1 份综合卷';
   $('#instruction').value=plan.instruction;
   $('#index').innerHTML=files.map((f,i)=>`<div class="source"><strong>${esc(f.name)}</strong><small>${roles[f.role]} · ${fmt(f.size)} 字符</small>${plan.chunks.map((c,n)=>i===c.fileIndex?button('chunk:'+n,`<b>${c.id}</b> ${span(c)}`,'chunk'):'').join('')}</div>`).join('');
   const scope=plan.chunks.filter(c=>c.role==='syllabus').length;
@@ -120,10 +122,10 @@ function review(){
   $('#jobs').innerHTML=[
     ['指令改写','已生成本地草稿，运行时由本地模型改写。'],
     ['大纲 Agent',scope?scope+' 个大纲块。只提取明确的范围和评分要求。':'已跳过。没有上传大纲，不推断考试范围。'],
-    ['资料 Agent',study?study+' 个独立任务。按块提取概念、解题依据与资料缺口。':'没有课件，仅处理大纲明确列出的内容。'],
-    ['汇总 Agent','分层归并证据，交由 Base LLM 按主题整理答题步骤与出处。']
+    ['资料 Agent',study?study+' 个独立任务。每块最多 10 页，讲解考点与原题，生成变式和专项题。':'没有课件，仅处理大纲明确列出的内容。'],
+    ['汇总 Agent','每份课件按最多 10 块划分复习单元，分别出章节卷，最后生成综合卷。分组可能与课程章节不同。']
   ].map(([name,detail])=>`<div class="job"><b>${name}</b><p>${detail}</p></div>`).join('');
-  const names={instruction:'改写复习指令',scope:'读取大纲',scopeSummary:'汇总考试范围',study:'分析资料块',merge:'归并分块证据',template:'生成答题模板'};
+  const names=Planner.names;
   const detail=plan.tasks.map(t=>{
     const idx=plan.chunks.findIndex(c=>c.id===t.source);
     const source=plan.chunks[idx];
@@ -150,8 +152,8 @@ document.addEventListener('click',e=>{
     case 'page':openPage(i,Number(y));break;
     case 'chunk':openChunk(i);break;
     case 'close':dialog.close();break;
-    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对分析计划</h3><p>填写复习目标后生成计划。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。选择启动本地分析后，浏览器会下载模型并在本机逐块分析。点击结果中的来源编号可查看原文。</p><h3>资料只保留在当前页面</h3><p>本页不会把课程资料发送到服务器。刷新、关闭页面或清空工作区后无法恢复。导出包需自行保管。</p>');break;
-    case 'reset':show('清空工作区？','<p>将移除本页的文件、复习目标和分析计划。电脑上的原文件不会受影响。</p><div class="actions">'+button('close','取消')+button('confirm','确认清空','primary')+'</div>');break;
+    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对复习计划</h3><p>复习侧重可以留空。每块最多 10 页或 4,000 个字符，文字密集时会提前拆分。每份课件按最多 10 块组成复习单元。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。选择启动本地分析后，浏览器会下载模型并在本机逐块分析。每次都整理考点、例题与变式、专项练习、章节卷和综合卷。没有原题时会注明。点击结果中的来源编号可查看原文。</p><h3>资料只保留在当前页面</h3><p>本页不会把课程资料发送到服务器。刷新、关闭页面或清空工作区后无法恢复。导出包需自行保管。</p>');break;
+    case 'reset':show('清空工作区？','<p>将移除本页的文件、复习目标和复习计划。电脑上的原文件不会受影响。</p><div class="actions">'+button('close','取消')+button('confirm','确认清空','primary')+'</div>');break;
     case 'confirm':dialog.close();files=[];errors=[];$('#goal').value='';$('#goal').oninput();renderFiles();break;
     case 'plan':review();break;
     case 'back':$('#workspace').hidden=false;$('#review').hidden=true;action('plan').focus({preventScroll:true});window.scrollTo(0,0);break;
