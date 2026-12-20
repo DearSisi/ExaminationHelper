@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
 const fs=require('node:fs'),vm=require('node:vm');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,50));
-const host='https://exam-slide-review.smart-frost-8889.chatgpt.site',origin='https://dearsisi.github.io';
+const host='https://ai4examination.smart-frost-8889.chatgpt.site',origin='https://dearsisi.github.io';
 function surface(html,url){
   const dom=new JSDOM(html,{url,runScripts:'outside-only'}),w=dom.window;
   Object.assign(w,{TextEncoder,TextDecoder,Blob,Uint8Array,scrollTo(){},requestAnimationFrame:f=>setTimeout(f,1),

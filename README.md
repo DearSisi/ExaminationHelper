@@ -2,7 +2,7 @@
 
 Use a lecture deck and an optional syllabus to build an exam review set in your browser. A short study goal changes the emphasis. The five views stay the same for every goal.
 
-[Public workspace](https://exam-slide-review.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Upload mockup](design/exam-workspace.svg) · [Results mockup](design/exam-results.svg) · [Acceptance tests](tests/acceptance.md)
+[Public workspace](https://ai4examination.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Upload mockup](design/exam-workspace.svg) · [Results mockup](design/exam-results.svg) · [Acceptance tests](tests/acceptance.md)
 
 ![Upload workspace design](design/exam-workspace.png)
 
@@ -27,12 +27,12 @@ Slide/PDF windows span at most 10 original pages. Blocks also stop at 4,000 UTF-
 
 ## GitHub Pages
 
-The [gh-pages branch](https://github.com/DearSisi/ExaminationHelper/tree/gh-pages) contains only the static client. A repository admin can enable it under [Settings → Pages](https://github.com/DearSisi/ExaminationHelper/settings/pages) by selecting **Deploy from a branch**, **gh-pages**, **/ (root)** and **Save**. The expected project address is `https://dearsisi.github.io/ExaminationHelper/`. Keep the existing Worker and D1 service running.
+The [gh-pages branch](https://github.com/DearSisi/ExaminationHelper/tree/gh-pages) serves the static client on GitHub Pages. For public sharing use the [AI4Examination workspace](https://ai4examination.smart-frost-8889.chatgpt.site/), which uses a project name instead of a personal GitHub username. Both versions use the same Worker and D1 database.
 
 - Run `node pages/build.mjs` in a clean checkout to generate `dist/pages/`. Publish its contents including `.nojekyll` at the root of the gh-pages branch. Keep the project path and all client assets relative.
 - Guest study and the model run on the static site. When the user asks to sign in or save, a separate HTTPS account panel handles passwords and session tokens on the existing service. The parent only sends study content after explicit save confirmation. Neither the Worker nor its secrets are included in the static bundle.
 - The allowed origins are fixed in `worker/index.mjs`, `docs/panel.js`, `pages/bridge.js` and `pages/build.mjs`. Update them together if the domain changes. Every Pages project under the same GitHub account shares its origin.
-- Run `node tests/pages.cjs` after building with jsdom installed. Once Pages is live, try the public URL in a fresh browser, import a text file as a guest, then sign in and confirm a saved outline appears in My Archives.
+- Run `node tests/pages.cjs` after building with jsdom installed. Try the public URL in a fresh browser, import a text file as a guest, then sign in and confirm a saved outline appears in My Archives.
 
 ## Task #2 · Accounts and hosting
 
