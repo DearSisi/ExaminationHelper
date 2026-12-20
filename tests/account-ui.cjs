@@ -46,6 +46,6 @@ for(const s of d.scripts)vm.runInContext(load(s.getAttribute('src').split('?')[0
   assert.equal(store.length,1);$('.record').click();await tick();
   assert.match($('#copyText').textContent,/Intro.txt/);
   $('#archives').click();await tick();$('.archiveRow button:last-child').click();$('#erase').click();await tick();
-  assert.equal(store.length,0);$('#leaveVault').click();await tick();$('#vault').click();assert.ok($('#cloudUser'));
+  assert.equal(store.length,0);$('#leaveVault').click();await tick();$('#vault').click();await tick();assert.ok($('#cloudUser'));
   dom.window.close();console.log('PASS guest, signup, captcha refresh, save, open, delete and logout');
 })().catch(e=>{console.error(e);process.exitCode=1;});

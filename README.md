@@ -2,20 +2,22 @@
 
 Use a lecture deck and an optional syllabus to build an exam review set in your browser. A short study goal changes the emphasis. The five views stay the same for every goal.
 
-[Private deployment](https://exam-slide-review.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Upload mockup](design/exam-workspace.svg) · [Results mockup](design/exam-results.svg) · [Acceptance tests](tests/acceptance.md)
+[Public workspace](https://exam-slide-review.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Upload mockup](design/exam-workspace.svg) · [Results mockup](design/exam-results.svg) · [Acceptance tests](tests/acceptance.md)
 
 ![Upload workspace design](design/exam-workspace.png)
 
 ## Try it
 
-From the repository root run `python -m http.server 3000 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:3000/). No build or API key is necessary.
+From the repository root run `python -m http.server 3000 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:3000/). This static server supports guest study. For accounts and cloud saves use the public workspace above or run the Worker with D1 attached.
 
 1. Drop a PPT, PPTX, PDF, DOCX, UTF-8 TXT or Markdown file into the empty workspace. Inspect the extracted text by clicking the file name. Mark any syllabus as 课程大纲. At least one lecture file is required.
 2. Select 查看复习计划. Check the source ranges, task graph and optional instructions. 导出任务包 saves a JSON plan including extracted text. Keep it private.
 3. On a WebGPU device with enough memory, select 启动本地分析. The first run downloads roughly 1 GB of Qwen2.5-1.5B-Instruct resources from Hugging Face and GitHub. Model weights may be cached. Planning and export still work without WebGPU.
 4. Review explanations, worked slide examples and generated variations. Try the topic questions, unit papers and comprehensive paper before opening each answer. Click a source badge to inspect the underlying text. 下载全部结果 saves all sections, answers and a source index as JSON.
 
-Course content stays in page memory. Refreshing clears it. No question bank, external course search or cloud inference service is used. Content from the model may be inaccurate even with valid source IDs. Verify each explanation against the slides.
+Guests can analyze and download without signing up. The app keeps guest work in page memory and creates no guest history. Refreshing clears the workspace. To keep a cloud copy, use 登录 / 注册 and enter a username, password and five-digit image code. Saving requires explicit confirmation. 我的存档 lists only your own saved items. Refreshing or closing the page clears the in-memory login token. Sign in again to see saved items.
+
+The original file stays local. Saved outlines contain source labels and counts. Saved review sets can include quoted slide questions, generated explanations and answers. Only save material you have permission to store. No question bank, external course search or cloud inference service is used. Content from the model may be inaccurate even with valid source IDs. Verify each explanation against the slides.
 
 ## Limits
 
@@ -23,12 +25,15 @@ Up to 20 files, 40 MB each, 1.5 million UTF-16 units per file and 3 million tota
 
 Slide/PDF windows span at most 10 original pages. Blocks also stop at 4,000 UTF-16 units or 32 fragments. Each unit groups at most 10 blocks within one file. These are page-based review units, not detected course chapters. Upload the chapters separately for custom boundaries. A single GPU runs the model roles serially. Long decks can take substantial time. The 8,192-token context can still overflow on dense inputs. Split the upload if necessary.
 
-## Verify and deploy
+## Task #2 · Accounts and hosting
 
-Run `node --test tests/*.test.cjs` with Node.js 22+. For the optional DOM integration test install jsdom 26 in a development environment with `npm install --no-save --no-package-lock jsdom@26`, then run `node tests/workspace.cjs`. Tests inject synthetic inputs and simulated model outputs. No credentials required. Verify actual WebGPU generation separately.
-
-Publish only `docs/` to a static host with HTTPS and module MIME support. For a public GitHub repository, choose **Settings → Pages → Deploy from a branch**, the approved branch, and **/docs**. All assets use relative URLs. Keep student files and exports outside deployment. The private deployment above is restricted to the deployment account.
+- Use Node.js 24 and run `node --test tests/*.test.*`. For DOM checks, install jsdom 26 in development with `npm install --no-save --no-package-lock jsdom@26`, then run `node tests/workspace.cjs` and `node tests/account-ui.cjs`. The tests use synthetic course materials, simulated model outputs and a separate in-memory SQLite database.
+- Run `node build.mjs` from the project root to assemble the client, Worker and migrations. Serve `dist/client` via the ASSETS binding and route `/api/*` to `dist/server/index.js` on the same HTTPS origin. Static GitHub Pages alone supports guest mode only.
+- Bind a persistent D1 database as DB. Apply the numbered SQL files in `drizzle/` once in order. The second migration leaves existing archives intact. Keep database files, account secrets and deployment-specific metadata outside Git.
+- Set AUTH_PEPPER to a stable, randomly generated 32-byte server secret before registration. Losing it invalidates password checks. The optional ARCHIVE_DIGEST is for the pre-existing owner's high-entropy credential only. That name is reserved and has no access to other users' archives. New installations can omit it.
+- Usernames are normalized to lowercase. Passwords use PBKDF2-SHA256 with a unique salt and a separate server-side HMAC secret. Session secrets expire after 12 hours and are held only in page memory. Logout revokes the current token. No phone, email or third-party login is required. No password recovery is configured.
+- Each signup or login consumes a fresh 3-minute image challenge. The basic CAPTCHA and rate limits mitigate automated requests but cannot prevent all abuse. Security counters and expiring challenges do not contain course data. Each account can save up to 100 items, 900 KB per request.
 
 Client libraries include fflate 0.8.4, SheetJS CFB 1.2.2, Mozilla PDF.js 6.5.438 with worker and CMaps under `docs/vendor/`, and WebLLM in `docs/llm.mjs`. Licenses are included.
 
-Keep task #1 on `#1-Website-Build`. Follow the [CSE404 standards](https://webdev.cse.buffalo.edu/cse404/guidelines/) for task review and a PR into `dev`. Earlier planning and template designs in `design/` are retained for project history.
+Task #2 is on `#2-域名與資料庫部署` and includes the workspace from `#1-Website-Build`. Follow the [CSE404 standards](https://webdev.cse.buffalo.edu/cse404/guidelines/) for task review and a PR into `dev`. Earlier planning and template designs in `design/` are retained for project history.
