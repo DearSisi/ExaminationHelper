@@ -199,9 +199,32 @@ async function api(req,env,url){
   if(!result.meta.changes)return reply({error:'已达 100 份存档上限，请先删除旧记录'},409);
   return reply({id:key},201);
 }
+// Allow only the project's Pages origin to embed this account UI. Its
+// requests use this Worker's origin, so no cross-origin API grant is needed.
+function accountPanel(){
+  return new Response(`<!doctype html>
+<html lang="zh-CN" class="accountFrame"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI4Examination 个人存档</title>
+<link rel="stylesheet" href="/style.css?v=4">
+<script defer src="/panel.js?v=4"></script><script defer src="/cloud.js?v=4"></script>
+</head><body>
+<button hidden id="vault"><span></span></button><span hidden id="guestHint"></span>
+<button hidden id="saveOutline"></button>
+<dialog aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2>
+<button type="button" data-act="close" aria-label="关闭">关闭</button></div>
+<div id="body"></div><div id="live" role="status"></div></dialog></body></html>`,{headers:{
+    'Content-Type':'text/html; charset=utf-8',
+    'Cache-Control':'no-store',
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; frame-ancestors https://dearsisi.github.io; form-action 'none'; base-uri 'none'",
+    'Referrer-Policy':'no-referrer',
+    'X-Content-Type-Options':'nosniff'
+  }});
+}
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==='/api/account-panel'&&request.method==='GET')return accountPanel();
     if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
     try{return await api(request,env,url);}
     catch{return reply({error:'存档服务暂时不可用，请稍后重试'},503);}

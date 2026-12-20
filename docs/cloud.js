@@ -7,6 +7,7 @@ const Vault=(()=>{
   const end='<p id="cloudStatus" role="status"></p>';
   function setUser(token='',name=''){
     session=token;
+    if(document.documentElement.classList.contains('accountFrame'))notify('state',{active:!!token});
     username=name;
     link.querySelector('span').textContent=token?'我的存档':'登录 / 注册';
     $('#guestHint').textContent=token?'已登录 · 手动保存后可在「我的存档」查看。':'访客可直接使用，刷新后不保留历史。登录后可保存到云端。';
@@ -169,7 +170,10 @@ const Vault=(()=>{
       const btn=$('#cloudForm button');
       btn.disabled=true;
       try{
-        await archives('','POST',{title:$('#recordName').value.trim(),kind,payload});
+        const title=$('#recordName').value.trim();
+        const record=typeof payload==='function'?await payload():payload;
+        if(rev!==revision||!dialog.open)return;
+        await archives('','POST',{title,kind,payload:record});
         if(rev===revision){library();say('已保存到云端');}
       }catch(e){if(rev===revision)status(e.message);}
       finally{btn.disabled=false;}
@@ -179,5 +183,5 @@ const Vault=(()=>{
   $('#saveOutline').onclick=()=>save('plan',{sources:sources(),tasks:plan.tasks.length,units:plan.units.length});
   if(location.hash==='#cloud'||location.hash==='#login')login();
   if(location.hash==='#register')login(null,true);
-  return {save,sources};
+  return {save,sources,library,login};
 })();
