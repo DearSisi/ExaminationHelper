@@ -2,16 +2,16 @@
 
 Use a lecture deck and an optional syllabus to build an exam review set in your browser. A short study goal changes the emphasis. The five views stay the same for every goal.
 
-[Public workspace](https://ai4examination.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Upload mockup](design/exam-workspace.svg) · [Results mockup](design/exam-results.svg) · [Acceptance tests](tests/acceptance.md)
+[Public workspace](https://ai4examination.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Mobile workspace](design/minimal-mobile.png) · [Review plan](design/minimal-plan.png) · [Acceptance tests](tests/acceptance.md)
 
-![Upload workspace design](design/exam-workspace.png)
+![Review workspace](design/minimal-desktop.png)
 
 ## Try it
 
 From the repository root run `python -m http.server 3000 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:3000/). This static server supports guest study. For accounts and cloud saves use the public workspace above or run the Worker with D1 attached.
 
 1. Drop a PPT, PPTX, PDF, DOCX, UTF-8 TXT or Markdown file into the empty workspace. Inspect the extracted text by clicking the file name. Mark any syllabus as 课程大纲. At least one lecture file is required.
-2. Select 查看复习计划. Check the source ranges, task graph and optional instructions. 导出任务包 saves a JSON plan including extracted text. Keep it private.
+2. Select 查看计划 or press Ctrl/Command + Enter in the optional study goal. Check the source ranges, task graph and optional instructions. 导出任务包 saves a JSON plan including extracted text. Keep it private.
 3. On a WebGPU device with enough memory, select 启动本地分析. The first run downloads roughly 1 GB of Qwen2.5-1.5B-Instruct resources from Hugging Face and GitHub. Model weights may be cached. Planning and export still work without WebGPU.
 4. Review explanations, worked slide examples and generated variations. Try the topic questions, unit papers and comprehensive paper before opening each answer. Click a source badge to inspect the underlying text. 下载全部结果 saves all sections, answers and a source index as JSON.
 

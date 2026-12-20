@@ -10,7 +10,7 @@ const Vault=(()=>{
     if(document.documentElement.classList.contains('accountFrame'))notify('state',{active:!!token});
     username=name;
     link.querySelector('span').textContent=token?'我的存档':'登录 / 注册';
-    $('#guestHint').textContent=token?'已登录 · 手动保存后可在「我的存档」查看。':'访客可直接使用，刷新后不保留历史。登录后可保存到云端。';
+    $('#guestHint').textContent=token?'已登录，保存后可在「我的存档」查看。':'访客刷新后不保留记录，登录后可保存。';
   }
   async function request(path='',method='GET',body,auth=true){
     const response=await fetch('/api/'+path,{

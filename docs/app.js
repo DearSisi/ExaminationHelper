@@ -1,17 +1,13 @@
 const glyph={
- person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',
- shield:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 12l2 2 5-5',
+ rail:'M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19Z M9 3V21',
+ history:'M3 4V10H9M3 10a9 9 0 1 1 1 7M12 7V12L15 14',
+ plus:'M5 12H19M12 5V19',
+ sun:'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5',
+ moon:'M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.01',
- info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
- files:'M8 3h8l5 5v10H8zM16 3v5h5M3 7v15h13M11 12h6',
  edit:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9Z',
- flow:'M3 3h7v6H3zM14 15h7v6h-7zM6.5 9v7q0 2 2 2H14M10 6h6q2 0 2 2v7',
- cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
- layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
  close:'M6 6l12 12M18 6 6 18',trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7m4-7v7',
  download:'M12 3v12M7 10l5 5 5-5M3 15v6h18v-6',
- scope:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8m-3 0V2m3 5h2',
- split:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  text:'M5 2h10l4 4v16H5zM9 10h6m-6 4h6m-6 4h4',
  check:'M4 12l5 5L20 6'
 };
@@ -28,6 +24,7 @@ const roles=Planner.roles;
 function discardPlan(){
   plan=null;
   $('#instruction').value='';
+  document.querySelectorAll('#review>details').forEach(d=>d.open=false);
   for(const selector of ['#index','#summary','#jobs']) $(selector).replaceChildren();
 }
 function say(text){
@@ -41,20 +38,28 @@ function show(title,html){
 }
 function status(){
   const have=files.length>0;
-  $('#count').textContent=busy?'正在读取…':files.length+' 个文件';
-  $('#drop').classList.toggle('compact',have);
-  $('#drop').disabled=busy;
   const ready=files.some(f=>f.role==='material');
+  $('#count').textContent=busy?'正在读取…':have?files.length+' 个文件':'';
+  $('#drop').disabled=busy;
   action('plan').disabled=busy||!ready;
-  $('#hint').lastChild.textContent=have&&!ready?'请再添加课件。大纲只用于核对考试范围。':have?'点击文件名核对原文。图片、扫描件和图表含义不自动识别。':'可同时添加多份课件，课程大纲（syllabus）选填。';
+  action('plan').title=busy?'正在读取课件':ready?'查看复习计划':'请先添加课件';
+  $('#hint').textContent=have&&!ready?'请再添加课件，大纲只用于核对考试范围。':have?
+    '点击文件名可核对原文。图片和扫描件需先转为文字。':
+    '可直接拖入 PPT、PPTX、PDF、DOCX、TXT 或 MD 文件，单个不超过 40 MB';
   action('reset').hidden=!(have||errors.length||$('#goal').value);
   action('reset').disabled=busy;
-  $('#steps').innerHTML=[
-    ['text','考点讲解','梳理核心概念、适用条件和易错点'],
-    ['edit','例题与变式','拆解课件原题，再练一道相似题'],
-    ['scope','考点专项练习','逐块自测，展开解析核对答案'],
-    ['layers','章节卷与综合卷','先分单元练习，再做一套综合卷']
-  ].map(([key,title,desc])=>`<li><span class="node">${svg(key)}</span><div><strong>${title}</strong><small>${desc}</small></div></li>`).join('');
+  $('#current').hidden=!have;
+  $('#shortcuts').innerHTML=files.map((f,i)=>button('read:'+i,svg('text')+'<span>'+esc(f.name)+'</span>','shortcut')).join('');
+}
+function sidebar(open){
+  document.body.classList.toggle('navOpen',open);
+  document.body.classList.toggle('navClosed',!open);
+  (open?action('collapse'):action('expand')).focus();
+}
+function theme(light){
+  document.documentElement.classList.toggle('light',light);
+  action('theme').querySelector('i').innerHTML=svg(light?'moon':'sun');
+  action('theme').querySelector('span').textContent=light?'深色模式':'浅色模式';
 }
 function renderFiles(){
   status();
@@ -85,10 +90,11 @@ async function ingest(incoming){
 $('#files').onchange=e=>ingest([...e.target.files]);
 for(const type of ['dragenter','dragover','dragleave','drop']) document.addEventListener(type,e=>{
   e.preventDefault();
-  $('#drop').classList.toggle('drag',type==='dragover'||type==='dragenter');
-  if(type==='drop'&&!dialog.open) ingest([...e.dataTransfer.files]);
+  $('.composer').classList.toggle('drag',type==='dragover'||type==='dragenter');
+  if(type==='drop'&&!$('dialog[open]')) ingest([...e.dataTransfer.files]);
 });
 $('#goal').oninput=()=>{
+  $('#length').hidden=$('#goal').value.length<700;
   $('#length').textContent=$('#goal').value.length+' / 800';
   action('reset').hidden=!(files.length||errors.length||$('#goal').value);
   discardPlan();
@@ -137,7 +143,7 @@ function review(){
   $('#planTitle').focus();window.scrollTo(0,0);
 }
 function download(){
-  if(!plan||!plan.instruction.trim()){say('请填写或恢复指令草稿。');$('#instruction').focus();return;}
+  if(!plan||!plan.instruction.trim()){say('请填写或恢复指令草稿。');$('#instruction').closest('details').open=true;$('#instruction').focus();return;}
   const url=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='AI4Examination-plan.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),15000);say('任务包包含资料原文，请妥善保管。');
@@ -146,21 +152,34 @@ $('#instruction').oninput=e=>{if(plan)plan.instruction=e.target.value;};
 document.addEventListener('click',e=>{
   const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
   const [act,x,y]=el.dataset.act.split(':');const i=Number(x);
+  if(el.closest('#rail')&&window.innerWidth<=740&&!['theme','collapse'].includes(act))sidebar(false);
   switch(act){
+    case 'expand':sidebar(true);break;
+    case 'collapse':sidebar(false);break;
+    case 'theme':theme(!document.documentElement.classList.contains('light'));break;
+    case 'archives':$('#vault').click();break;
+    case 'new':
+      if(action('reset').hidden)$('#goal').focus();
+      else action('reset').click();
+      break;
     case 'browse':$('#files').click();break;
     case 'remove':files.splice(i,1);errors=[];discardPlan();renderFiles();break;
     case 'read':openPage(i);break;
     case 'page':openPage(i,Number(y));break;
     case 'chunk':openChunk(i);break;
     case 'close':dialog.close();break;
-    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对复习计划</h3><p>复习侧重可以留空。每块最多 10 页或 4,000 个字符，文字密集时会提前拆分。每份课件按最多 10 块组成复习单元。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。选择启动本地分析后，浏览器会下载模型并在本机逐块分析。每次都整理考点、例题与变式、专项练习、章节卷和综合卷。没有原题时会注明。点击结果中的来源编号可查看原文。</p><h3>访客与个人账号</h3><p>访客无需注册即可上传、分析和下载。若需要保留历史，请在页首登录或注册，仅需用户名、密码和图形验证码。刷新或关闭页面后会清除本机的复习内容和登录状态。</p><h3>本机与云端存档</h3><p>原始文件留在本机。只有手动确认保存才会上传计划摘要或复习结果，内容可能包含文件名、原题与解析。清空本地工作区不会删除云端记录。打开「我的存档」可查看、下载或删除已保存的内容。</p>');break;
+    case 'help':show('使用说明','<h3>添加自己的课程资料</h3><p>点击「添加课件」或直接拖入文件，支持 PPT、PPTX、PDF、DOCX、TXT 和 MD。一次最多 20 个文件，单个不超过 40 MB。课件和大纲可一起上传，点击文件名逐页核对提取出的文字。扫描件请先进行文字识别。</p><h3>核对复习计划</h3><p>复习侧重可以留空。点击「查看计划」，再启动分析。每块最多 10 页或 4,000 个字符，文字密集时会提前拆分。每份课件按最多 10 块组成复习单元。可编辑指令、查看资料块与任务分工，导出包含原文的 JSON 任务包。选择启动本地分析后，浏览器会下载模型并在本机逐块分析。每次都整理考点、例题与变式、专项练习、章节卷和综合卷。没有原题时会注明。点击结果中的来源编号可查看原文。</p><h3>访客与个人账号</h3><p>访客无需注册即可上传、分析和下载。若需要保留历史，请在页首登录或注册，仅需用户名、密码和图形验证码。刷新或关闭页面后会清除本机的复习内容和登录状态。</p><h3>本机与云端存档</h3><p>原始文件留在本机。只有手动确认保存才会上传计划摘要或复习结果，内容可能包含文件名、原题与解析。清空本地工作区不会删除云端记录。打开「我的存档」可查看、下载或删除已保存的内容。</p>');break;
     case 'reset':show('清空工作区？','<p>将移除本页的文件、复习目标和复习计划。电脑上的原文件不会受影响。</p><div class="actions">'+button('close','取消')+button('confirm','确认清空','primary')+'</div>');break;
-    case 'confirm':dialog.close();files=[];errors=[];$('#goal').value='';$('#goal').oninput();renderFiles();break;
+    case 'confirm':dialog.close();if(!$('#review').hidden)action('back').click();files=[];errors=[];$('#goal').value='';$('#goal').oninput();renderFiles();$('#goal').focus();break;
     case 'plan':review();break;
     case 'back':$('#workspace').hidden=false;$('#review').hidden=true;action('plan').focus({preventScroll:true});window.scrollTo(0,0);break;
     case 'restore':$('#instruction').value=plan.instruction=Planner.build(files,$('#goal').value).instruction;break;
     case 'export':download();break;
   }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('dialog[open]')&&document.body.classList.contains('navOpen'))sidebar(false);
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target===$('#goal'))action('plan').click();
 });
 dialog.onclose=()=>{$('#body').replaceChildren();$('#dialogTitle').textContent='';};
 renderFiles();

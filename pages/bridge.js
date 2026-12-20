@@ -22,7 +22,7 @@ const Vault=(()=>{
     wait.hidden=true;
     frame.hidden=false;
     const {action,kind,id}=pending;
-    post({action,kind,id});
+    post({action,kind,id,light:document.documentElement.classList.contains('light')});
   }
   function open(action,kind,payload){
     pending={action,kind,payload,id:crypto.randomUUID()};
@@ -51,7 +51,7 @@ const Vault=(()=>{
     if(action==='ready'){ready=true;send();return;}
     if(action==='state'){
       $('#vault span').textContent=e.data.active?'我的存档':'登录 / 注册';
-      $('#guestHint').textContent=e.data.active?'已登录 · 手动保存后可在「我的存档」查看。':'访客可直接使用，刷新后不保留历史。登录后可保存到云端。';
+      $('#guestHint').textContent=e.data.active?'已登录，保存后可在「我的存档」查看。':'访客刷新后不保留记录，登录后可保存。';
       return;
     }
     if(!sheet.open||!pending||id!==pending.id)return;

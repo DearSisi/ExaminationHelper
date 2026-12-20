@@ -40,6 +40,13 @@ function deck(){
     await $('#files').onchange({target:$('#files')});
     assert.equal($('#alerts').textContent,'');
   }
+  act('collapse').click();
+  assert.ok(doc.body.classList.contains('navClosed'));
+  act('expand').click();
+  act('theme').click();
+  assert.ok(doc.documentElement.classList.contains('light'));
+  act('theme').click();
+  assert.ok($('#current').hidden);
   await upload(new File(['Learn all topics'],'syllabus.txt'));
   assert.ok(act('plan').disabled);
   await upload(deck());
@@ -74,6 +81,13 @@ function deck(){
   act('remove:0').click();
   act('plan').click();
   assert.match($('#jobs').textContent,/已跳过/);
+  assert.equal(doc.querySelectorAll('.shortcut').length,1);
+  act('new').click();
+  assert.ok($('dialog').open);
+  act('confirm').click();
+  assert.ok(!$('#workspace').hidden && $('#review').hidden);
+  assert.ok($('#current').hidden && act('plan').disabled);
+  assert.equal($('#goal').value,'');
   dom.window.close();
   console.log('PASS PPTX + syllabus, plan, mock review, citations, answers, export, reset');
 })().catch(e=>{console.error(e);process.exitCode=1;});

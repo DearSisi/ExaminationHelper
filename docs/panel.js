@@ -38,6 +38,7 @@ window.addEventListener('message',e=>{
     if(currentId===id&&deliver){deliver(e.data.payload);deliver=null;}
     return;
   }
+  document.documentElement.classList.toggle('light',e.data.light===true);
   currentId=id;
   if(action==='library')Vault.library();
   if(action==='register')Vault.login(null,true);
