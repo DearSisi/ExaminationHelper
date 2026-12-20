@@ -33,7 +33,7 @@ function deck(){
   w.URL.createObjectURL=blob=>downloads.push(blob);
   w.HTMLAnchorElement.prototype.click=()=>{};
   w.navigator.gpu={};
-  for(const script of doc.scripts)vm.runInContext(load(script.src),dom.getInternalVMContext());
+  for(const script of doc.scripts)vm.runInContext(load(script.src.split('?')[0]),dom.getInternalVMContext());
   const act=a=>$('[data-act="'+a+'"]');
   async function upload(file){
     Object.defineProperty($('#files'),'files',{value:[file],configurable:true});

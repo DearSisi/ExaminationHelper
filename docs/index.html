@@ -7,23 +7,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data:; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>复习工作台 · AI4Examination</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=3">
 <script defer src="./vendor/fflate.js"></script>
 <script defer src="./vendor/cfb.js"></script>
 <script defer src="./extract.js"></script>
 <script defer src="./plan.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="./app.js?v=3"></script>
+<script defer src="./cloud.js?v=3"></script>
 <script defer src="./study.js"></script>
 </head>
 <body>
 <header><div class="wrap top">
  <div class="brand"><img src="./mark.svg" alt="" width="36" height="36">AI4Examination</div>
- <span class="privacy"><i data-icon="shield"></i>资料仅在本机处理</span>
- <button data-act="help" class="help"><i data-icon="help"></i>使用说明</button>
+ <span class="privacy"><i data-icon="shield"></i>原文件留在本机</span>
+ <button id="vault" class="link"><i data-icon="person"></i><span>登录 / 注册</span></button>
+ <button data-act="help" class="help" aria-label="使用说明"><i data-icon="help"></i>使用说明</button>
 </div></header>
 <main class="wrap">
  <section id="workspace" aria-labelledby="title">
-  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件，逐页梳理考点，从例题练习到综合模拟。</p></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
+  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件，逐页梳理考点，从例题练习到综合模拟。</p><small id="guestHint">访客可直接使用，刷新后不保留历史。登录后可保存到云端。</small></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
   <div class="layout">
    <div class="left">
     <section class="panel upload">
@@ -53,12 +55,12 @@
  </section>
  <section id="review" hidden>
   <div class="heading"><div><button class="link back" data-act="back">返回工作台</button><h1 tabindex="-1" id="planTitle">复习计划</h1><p id="summary"></p></div>
-  <button class="primary" data-act="export"><i data-icon="download"></i>导出任务包</button></div>
+  <div class="cloudActions"><button class="link" id="saveOutline">保存计划摘要</button><button class="primary" data-act="export"><i data-icon="download"></i>导出任务包</button></div></div>
   <div class="reviewGrid">
    <aside class="panel toc"><h2><i data-icon="files"></i>资料索引</h2><div id="index"></div></aside>
    <div class="stack">
     <section class="panel study"><div class="row"><h2><i data-icon="layers"></i>生成复习资料</h2><span class="tag">Qwen 2.5 · 1.5B</span></div>
-    <p id="requirements" class="notice">首次启动会从 Hugging Face 和 GitHub 下载约 1 GB 的模型资源，需 WebGPU 和足够显存。课件留在本机，刷新会清空本次结果。</p>
+    <p id="requirements" class="notice">首次启动会从 Hugging Face 和 GitHub 下载约 1 GB 的模型资源，需 WebGPU 和足够显存。课件留在本机，刷新会清空未保存的结果。</p>
     <div class="launch"><button class="primary" id="run">启动本地分析</button><span role="status" id="state">尚未运行</span></div>
     <progress id="meter" hidden aria-label="已完成任务"></progress><div id="answer"></div></section>
 

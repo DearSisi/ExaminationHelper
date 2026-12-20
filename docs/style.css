@@ -138,3 +138,46 @@ dialog::backdrop{background:#17163466;backdrop-filter:blur(3px)}
  .stack{grid-template-columns:minmax(0,1fr)}
  .reviewGrid{grid-template-columns:minmax(0,1fr)}
 }
+#vault {white-space:nowrap;font-weight:600}
+.cloudActions {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#cloudForm {display:grid;gap:16px;margin:14px 0 0}
+#cloudForm label {display:grid;gap:6px;font-size:1rem;font-weight:600}
+#cloudForm input {width:100%;min-width:0;border:1px solid #cdd0df;border-radius:10px;padding:10px 12px;font:inherit;color:inherit;font-weight:400}
+#cloudForm input:focus {outline:2px solid var(--violet);outline-offset:2px}
+#cloudForm button:disabled {opacity:.6}
+#cloudStatus {color:#704038;font-size:.95rem}
+.archiveRow {display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:14px 0}
+.archiveRow .record {display:grid;gap:3px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.archiveRow button:last-child {color:#993937;flex:none}
+#records {margin-top:18px;max-height:50vh;overflow:auto}
+@media(max-width:780px){
+  #vault {margin-left:auto}
+  .help {font-size:0;margin:0;gap:0;width:34px}
+  .cloudActions {width:100%}
+  .cloudActions .primary {width:auto}
+}
+@media(max-width:410px){.brand{font-size:1rem}#vault svg{display:none}.top{gap:4px}.help{width:26px}}
+#vault {padding:9px 14px;background:#f1efff;color:#4936ce;border-radius:10px}
+#vault:hover {background:#e7e3ff}
+#guestHint {display:block;margin-top:5px}
+dialog:has(.authForm) {max-width:min(470px,94%);padding:26px}
+#body .notice {margin:12px 0}
+#cloudForm.authForm {gap:13px}
+.authForm input {box-sizing:border-box;font-weight:400}
+.authForm input::placeholder {font-size:.87rem;color:#737b94}
+.verifyRow {display:grid;grid-template-columns:minmax(90px,1fr) 150px auto;gap:10px;align-items:center}
+.verifyRow img {display:block;width:100%;height:auto;border-radius:8px;outline:1px solid var(--line)}
+#cloudCode {letter-spacing:2px}
+#cloudCode::placeholder {letter-spacing:0}
+#cloudStatus:empty {display:none}
+.authLinks {display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+#cloudForm button:disabled {cursor:wait}
+#leaveVault {white-space:nowrap}
+#body .row small {overflow-wrap:anywhere}
+@media(max-width:460px){
+  .verifyRow {grid-template-columns:minmax(0,1fr) auto}
+  #cloudCode {grid-column:1/-1}
+  .verifyRow img {max-width:160px}
+  #vault {padding:8px}
+  dialog:has(.authForm) {padding:19px}
+}
