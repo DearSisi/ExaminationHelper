@@ -216,7 +216,7 @@ function accountPanel(){
 <div id="body"></div><div id="live" role="status"></div></dialog></body></html>`,{headers:{
     'Content-Type':'text/html; charset=utf-8',
     'Cache-Control':'no-store',
-    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; frame-ancestors https://dearsisi.github.io; form-action 'none'; base-uri 'none'",
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; frame-ancestors https://passmyexam.github.io; form-action 'none'; base-uri 'none'",
     'Referrer-Policy':'no-referrer',
     'X-Content-Type-Options':'nosniff'
   }});

@@ -2,7 +2,7 @@
 
 Use a lecture deck and an optional syllabus to build an exam review set in your browser. A short study goal changes the emphasis. The five views stay the same for every goal.
 
-[Public workspace](https://ai4examination.smart-frost-8889.chatgpt.site) · [Design and code notes](design/exam-review.md) · [Mobile workspace](design/minimal-mobile.png) · [Review plan](design/minimal-plan.png) · [Acceptance tests](tests/acceptance.md)
+[Public workspace](https://passmyexam.github.io/) · [Sign in](https://passmyexam.github.io/account.html#login) · [Design and code notes](design/exam-review.md) · [Mobile workspace](design/minimal-mobile.png) · [Review plan](design/minimal-plan.png) · [Acceptance tests](tests/acceptance.md)
 
 ![Review workspace](design/minimal-desktop.png)
 
@@ -15,7 +15,7 @@ From the repository root run `python -m http.server 3000 --bind 127.0.0.1 --dire
 3. On a WebGPU device with enough memory, select 启动本地分析. The first run downloads roughly 1 GB of Qwen2.5-1.5B-Instruct resources from Hugging Face and GitHub. Model weights may be cached. Planning and export still work without WebGPU.
 4. Review explanations, worked slide examples and generated variations. Try the topic questions, unit papers and comprehensive paper before opening each answer. Click a source badge to inspect the underlying text. 下载全部结果 saves all sections, answers and a source index as JSON.
 
-Guests can analyze and download without signing up. The app keeps guest work in page memory and creates no guest history. Refreshing clears the workspace. To keep a cloud copy, use 登录 / 注册 and enter a username, password and five-digit image code. Saving requires explicit confirmation. 我的存档 lists only your own saved items. Refreshing or closing the page clears the in-memory login token. Sign in again to see saved items.
+Guests can analyze and download without signing up. Refreshing clears guest work. For cloud saves, choose 登录 / 注册 before adding files. The [account workspace](https://passmyexam.github.io/account.html#login) keeps its own session. If you already started as a guest, your work stays in the first tab. Open the account workspace in a new tab and add your files there. Saving requires explicit confirmation. 我的存档 lists your saved items. Refreshing or closing the page clears the in-memory login token.
 
 The original file stays local. Saved outlines contain source labels and counts. Saved review sets can include quoted slide questions, generated explanations and answers. Only save material you have permission to store. No question bank, external course search or cloud inference service is used. Content from the model may be inaccurate even with valid source IDs. Verify each explanation against the slides.
 
@@ -27,12 +27,11 @@ Slide/PDF windows span at most 10 original pages. Blocks also stop at 4,000 UTF-
 
 ## GitHub Pages
 
-The [gh-pages branch](https://github.com/DearSisi/ExaminationHelper/tree/gh-pages) serves the static client on GitHub Pages. For public sharing use the [AI4Examination workspace](https://ai4examination.smart-frost-8889.chatgpt.site/), which uses a project name instead of a personal GitHub username. Both versions use the same Worker and D1 database.
+Publish changes to the [gh-pages branch](https://github.com/passmyexam/ExaminationHelper/tree/gh-pages). Its `.github/workflows/sync-passmyexam.yml` workflow copies the site to the [organization's publishing branch](https://github.com/passmyexam/passmyexam.github.io/tree/gh-pages). GitHub Pages serves that branch at [passmyexam.github.io](https://passmyexam.github.io/). Preserve the workflow when replacing generated assets.
 
-- Run `node pages/build.mjs` in a clean checkout to generate `dist/pages/`. Publish its contents including `.nojekyll` at the root of the gh-pages branch. Keep the project path and all client assets relative.
-- Guest study and the model run on the static site. When the user asks to sign in or save, a separate HTTPS account panel handles passwords and session tokens on the existing service. The parent only sends study content after explicit save confirmation. Neither the Worker nor its secrets are included in the static bundle.
-- The allowed origins are fixed in `worker/index.mjs`, `docs/panel.js`, `pages/bridge.js` and `pages/build.mjs`. Update them together if the domain changes. Every Pages project under the same GitHub account shares its origin.
-- Run `node tests/pages.cjs` after building with jsdom installed. Try the public URL in a fresh browser, import a text file as a guest, then sign in and confirm a saved outline appears in My Archives.
+- The live branch uses `account.html` to open the existing hosted workspace under the organization URL. The hosted workspace handles credentials and archives. Guest files stay in the guest tab.
+- This development branch also contains the embedded account panel. Run `node pages/build.mjs` and `node tests/pages.cjs` to test it locally. Its Worker frame policy and `docs/panel.js` message checks both require `https://passmyexam.github.io`.
+- Before replacing the live account page with the embedded panel build, deploy the matching Worker and panel to the account service and verify a test save. Keep the current account page in place while the service uses the previous policy. Keep Worker code, credentials and database migrations out of Pages.
 
 ## Task #2 · Accounts and hosting
 

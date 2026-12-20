@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
 const fs=require('node:fs'),vm=require('node:vm');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,50));
-const host='https://ai4examination.smart-frost-8889.chatgpt.site',origin='https://dearsisi.github.io';
+const host='https://ai4examination.smart-frost-8889.chatgpt.site',origin='https://passmyexam.github.io';
 function surface(html,url){
   const dom=new JSDOM(html,{url,runScripts:'outside-only'}),w=dom.window;
   Object.assign(w,{TextEncoder,TextDecoder,Blob,Uint8Array,scrollTo(){},requestAnimationFrame:f=>setTimeout(f,1),
@@ -17,7 +17,7 @@ function surface(html,url){
 }
 (async()=>{
   const worker=(await import('../worker/index.mjs')).default;
-  const page=surface(fs.readFileSync('dist/pages/index.html','utf8'),origin+'/ExaminationHelper/');
+  const page=surface(fs.readFileSync('dist/pages/index.html','utf8'),origin+'/');
   const panel=await worker.fetch(new Request(host+'/api/account-panel'),{});
   assert.ok(panel.headers.get('Content-Security-Policy').includes('frame-ancestors '+origin));
   const child=surface(await panel.text(),host+'/api/account-panel');

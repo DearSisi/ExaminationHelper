@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s);
 const dialog=$('dialog');
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pagesOrigin='https://dearsisi.github.io';
+const pagesOrigin='https://passmyexam.github.io';
 let currentId=null,deliver=null;
 function notify(action,extra={}){
   if(window.parent!==window)window.parent.postMessage({action,id:currentId,...extra},pagesOrigin);
