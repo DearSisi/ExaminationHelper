@@ -1,0 +1,71 @@
+name: Sync passmyexam.github.io
+
+on:
+  push:
+    branches: [gh-pages]
+
+# Both repositories are public. Only the final push uses a credential.
+permissions: {}
+
+concurrency:
+  group: sync-passmyexam
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'DearSisi/ExaminationHelper' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: passmyexam-sync
+    steps:
+      - name: Prepare an exact copy of the latest website
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Re-read the branch after entering the concurrency group, including on reruns.
+          git clone --depth 1 --single-branch --branch gh-pages --no-tags \
+            https://github.com/DearSisi/ExaminationHelper.git source
+          test -s source/index.html
+          if git -C source ls-files --stage | grep -E '^(120000|160000) '; then
+            echo '::error::Use regular files for the published site, not symlinks or submodules.'
+            exit 1
+          fi
+          # Start with an empty worktree so deleted files disappear on the mirror too.
+          git clone --depth 1 --single-branch --branch gh-pages --no-checkout --no-tags \
+            https://github.com/passmyexam/passmyexam.github.io.git site
+          git -C source archive HEAD -- . ':(exclude).github' ':(exclude)CNAME' \
+            ':(exclude).git*' ':(exclude).env*' | tar -xf - -C site
+          test -s site/index.html
+          touch site/.nojekyll
+          # Keep previous guest bookmarks working. The root now supports guests directly.
+          if [[ ! -e site/local ]]; then
+            mkdir site/local
+            printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><title>复习工作台</title><a href="../">打开复习工作台</a>' > site/local/index.html
+          fi
+          git -C site add --all --force
+          if git -C site diff --cached --quiet; then
+            echo 'Published files are unchanged.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          source_sha=$(git -C source rev-parse HEAD)
+          git -C site -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Sync DearSisi/ExaminationHelper gh-pages @ $source_sha"
+          echo "SYNC_SHA=$source_sha" >> "$GITHUB_ENV"
+
+      - name: Publish to passmyexam/gh-pages
+        if: env.SYNC_SHA != ''
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.PASSMYEXAM_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k >/dev/null' EXIT
+          ssh-add - <<< "$DEPLOY_KEY"
+          unset DEPLOY_KEY
+          # GitHub's published Ed25519 host key. Never trust a key obtained at runtime.
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/github_known_hosts"
+          export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github_known_hosts"
+          git -C site push git@github.com:passmyexam/passmyexam.github.io.git HEAD:refs/heads/gh-pages
+          echo "Published $SYNC_SHA to [passmyexam.github.io](https://passmyexam.github.io/)." >> "$GITHUB_STEP_SUMMARY"
