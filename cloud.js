@@ -1,7 +1,7 @@
 // GitHub Pages hosts the workspace. Passwords, sessions and stored records
 // remain in the account panel on its separate HTTPS origin.
 const Vault=(()=>{
-  const host='https://exam-slide-review.smart-frost-8889.chatgpt.site';
+  const host='https://ai4examination.smart-frost-8889.chatgpt.site';
   const sources=()=>plan.chunks.map(c=>c.id+' · '+c.name+' · '+span(c));
   const sheet=document.createElement('dialog');
   sheet.id='accountSheet';
