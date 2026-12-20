@@ -3,73 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f8fc">
+<meta name="theme-color" content="#1b1b1b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; script-src 'self' 'wasm-unsafe-eval'; frame-src https://ai4examination.smart-frost-8889.chatgpt.site; worker-src 'self' blob:; img-src 'self' data:; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>复习工作台 · AI4Examination</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=4">
+<link rel="stylesheet" href="./style.css?v=6">
 <script defer src="./vendor/fflate.js"></script>
 <script defer src="./vendor/cfb.js"></script>
 <script defer src="./extract.js"></script>
 <script defer src="./plan.js"></script>
-<script defer src="./app.js?v=3"></script>
-<script defer src="./cloud.js?v=5"></script>
-<script defer src="./study.js"></script>
+<script defer src="./app.js?v=6"></script>
+<script defer src="./cloud.js?v=6"></script>
+<script defer src="./study.js?v=6"></script>
 </head>
-<body>
-<header><div class="wrap top">
- <div class="brand"><img src="./mark.svg" alt="" width="36" height="36">AI4Examination</div>
- <span class="privacy"><i data-icon="shield"></i>原文件留在本机</span>
- <button id="vault" class="link"><i data-icon="person"></i><span>登录 / 注册</span></button>
- <button data-act="help" class="help" aria-label="使用说明"><i data-icon="help"></i>使用说明</button>
-</div></header>
-<main class="wrap">
+<body class="app">
+<aside id="rail" aria-label="复习导航">
+ <div class="brand"><img src="./mark.svg" width="29" height="29" alt="">AI4Examination<button class="icon" data-act="collapse" aria-label="收起侧栏"><i data-icon="rail"></i></button></div>
+ <nav class="menu">
+  <button data-act="new"><i data-icon="edit"></i>新建复习</button>
+  <button data-act="archives"><i data-icon="history"></i>我的存档</button>
+ </nav>
+ <section id="current" hidden><h2>本次资料</h2><div id="shortcuts"></div></section>
+ <div class="bottom menu">
+  <button data-act="theme"><i data-icon="sun"></i><span>浅色模式</span></button>
+  <button data-act="help"><i data-icon="help"></i>使用说明</button>
+ </div>
+</aside>
+<button id="shade" data-act="collapse" aria-label="关闭导航" tabindex="-1"></button>
+<main>
+ <header class="top">
+  <button class="icon" id="expand" data-act="expand" aria-label="展开侧栏" aria-controls="rail"><i data-icon="rail"></i></button>
+  <strong id="pageName">复习工作台</strong>
+  <button id="vault"><span>登录 / 注册</span></button>
+ </header>
  <section id="workspace" aria-labelledby="title">
-  <div class="heading"><div><h1 id="title">复习工作台</h1><p>上传课件，逐页梳理考点，从例题练习到综合模拟。</p><small id="guestHint">访客可直接使用，刷新后不保留历史。登录后可保存到云端。</small></div><button class="link" data-act="reset" hidden><i data-icon="trash"></i>清空工作区</button></div>
-  <div class="layout">
-   <div class="left">
-    <section class="panel upload">
-     <div class="row"><h2><i data-icon="files"></i>课程资料</h2><span id="count">0 个文件</span></div>
-     <input hidden multiple type="file" id="files" accept=".ppt,.pptx,.docx,.pdf,.txt,.md">
-     <button class="drop" id="drop" data-act="browse">
-      <img src="./folder.svg" alt="">
-      <strong>拖放文件到这里，或<span>选择文件</span></strong>
-      <small>PPT / PPTX / PDF / DOCX / TXT / MD · 单个文件最多 40 MB</small>
-     </button>
-     <div id="alerts" role="alert"></div><div id="fileList"></div>
-     <p class="hint" id="hint"><i data-icon="info"></i>可同时添加多份课件，并将 syllabus 标为课程大纲。</p>
-    </section>
-    <section class="panel goal">
-     <div class="row"><h2><label for="goal"><i data-icon="edit"></i>复习侧重</label></h2><small>选填</small></div>
-     <div class="field"><textarea id="goal" maxlength="800" rows="3" placeholder="例如，多讲一讲课件中的计算题，标出最容易漏掉的步骤。"></textarea><small id="length">0 / 800</small></div>
-    </section>
+  <div class="workspaceInner">
+   <h1 id="title">今天想复习什么？</h1>
+   <p class="intro">上传课件，自动整理考点、讲解例题并生成模拟卷。</p>
+   <input hidden multiple type="file" id="files" accept=".ppt,.pptx,.docx,.pdf,.txt,.md">
+   <div class="composer">
+    <div id="fileList"></div>
+    <textarea id="goal" aria-label="复习侧重（选填）" maxlength="800" rows="2" placeholder="想重点复习哪些内容？（选填）"></textarea>
+    <div class="tools">
+     <button id="drop" data-act="browse"><i data-icon="plus"></i>添加课件</button>
+     <small id="count" role="status"></small>
+     <small id="length" hidden></small>
+     <button data-act="reset" hidden class="icon" aria-label="清空工作区" title="清空工作区"><i data-icon="trash"></i></button>
+     <button disabled data-act="plan" aria-label="查看复习计划" title="请先添加课件">查看计划</button>
+    </div>
    </div>
-   <aside class="panel workflow">
-    <div class="row"><h2><i data-icon="flow"></i>复习内容</h2><span class="tag">自动生成</span></div>
-    <ol id="steps"></ol>
-    <div class="engine"><i data-icon="cpu"></i><b>多 Agent 分析</b><span id="device">端侧运行</span></div>
-    <p class="notice">每 10 页分块阅读，按单元组卷。只使用你上传的资料。</p>
-    <button class="primary" disabled data-act="plan"><i data-icon="layers"></i>查看复习计划</button>
-   </aside>
+   <div id="alerts" role="alert"></div>
+   <p id="hint"></p>
   </div>
+  <small id="guestHint">访客刷新后不保留记录，登录后可保存。</small>
  </section>
  <section id="review" hidden>
-  <div class="heading"><div><button class="link back" data-act="back">返回工作台</button><h1 tabindex="-1" id="planTitle">复习计划</h1><p id="summary"></p></div>
-  <div class="cloudActions"><button class="link" id="saveOutline">保存计划摘要</button><button class="primary" data-act="export"><i data-icon="download"></i>导出任务包</button></div></div>
-  <div class="reviewGrid">
-   <aside class="panel toc"><h2><i data-icon="files"></i>资料索引</h2><div id="index"></div></aside>
-   <div class="stack">
-    <section class="panel study"><div class="row"><h2><i data-icon="layers"></i>生成复习资料</h2><span class="tag">Qwen 2.5 · 1.5B</span></div>
-    <p id="requirements" class="notice">首次启动会从 Hugging Face 和 GitHub 下载约 1 GB 的模型资源，需 WebGPU 和足够显存。课件留在本机，刷新会清空未保存的结果。</p>
-    <div class="launch"><button class="primary" id="run">启动本地分析</button><span role="status" id="state">尚未运行</span></div>
-    <progress id="meter" hidden aria-label="已完成任务"></progress><div id="answer"></div></section>
-
-    <section class="panel"><div class="row"><h2><label for="instruction"><i data-icon="edit"></i>指令草稿</label></h2><button class="link" data-act="restore">恢复草稿</button></div>
-    <textarea id="instruction" rows="5" maxlength="3200"></textarea>
-    <small>修改指令可调整复习侧重。导出的任务包包含原文和指令。</small></section>
-    <section class="panel"><h2><i data-icon="flow"></i>Agent 任务分配</h2><div id="jobs"></div></section>
-   </div>
+  <button class="link back" data-act="back">返回修改</button>
+  <div class="heading"><h1 tabindex="-1" id="planTitle">复习计划</h1>
+   <div class="cloudActions"><button class="link" id="saveOutline">保存计划摘要</button><button class="secondary" data-act="export"><i data-icon="download"></i>导出任务包</button></div>
   </div>
+  <p id="summary"></p>
+  <section class="study">
+   <div class="row"><h2>本地分析</h2><small id="device">Qwen 2.5 · 1.5B</small></div>
+   <p id="requirements">首次运行需下载约 1 GB 的模型，需支持 WebGPU。课件留在本机，刷新会清空未保存的结果。</p>
+   <div class="launch"><button class="primary" id="run">启动本地分析</button><span role="status" id="state">尚未运行</span></div>
+   <progress id="meter" hidden aria-label="已完成任务"></progress><div id="answer"></div>
+  </section>
+  <details><summary>资料索引</summary><div id="index"></div></details>
+  <details><summary>编辑分析指令</summary>
+   <textarea aria-label="指令草稿" id="instruction" rows="6" maxlength="3200"></textarea>
+   <div class="row"><small>导出的任务包包含原文和指令。</small><button class="link" data-act="restore">恢复草稿</button></div>
+  </details>
+  <details><summary>查看任务分配</summary><div id="jobs"></div></details>
  </section>
  <noscript>请启用 JavaScript 在本地解析文件。</noscript>
 </main>

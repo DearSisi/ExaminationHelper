@@ -99,6 +99,8 @@
     }
     if (!plan?.instruction.trim()) {
       say("请先填写指令。");
+      $("#instruction").closest("details").open = true;
+      $("#instruction").focus();
       return;
     }
     clear();
