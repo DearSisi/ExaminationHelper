@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'DearSisi/ExaminationHelper' && !github.event.deleted
+    if: github.repository_id == '1502900445' && !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 8
     environment: passmyexam-sync
@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           # Re-read the branch after entering the concurrency group, including on reruns.
           git clone --depth 1 --single-branch --branch gh-pages --no-tags \
-            https://github.com/DearSisi/ExaminationHelper.git source
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" source
           test -s source/index.html
           if git -C source ls-files --stage | grep -E '^(120000|160000) '; then
             echo '::error::Use regular files for the published site, not symlinks or submodules.'
@@ -50,7 +50,7 @@ jobs:
           source_sha=$(git -C source rev-parse HEAD)
           git -C site -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m "Sync DearSisi/ExaminationHelper gh-pages @ $source_sha"
+            commit -q -m "Sync $GITHUB_REPOSITORY gh-pages @ $source_sha"
           echo "SYNC_SHA=$source_sha" >> "$GITHUB_ENV"
 
       - name: Publish to passmyexam/gh-pages
