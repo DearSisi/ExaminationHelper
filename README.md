@@ -25,6 +25,15 @@ Up to 20 files, 40 MB each, 1.5 million UTF-16 units per file and 3 million tota
 
 Slide/PDF windows span at most 10 original pages. Blocks also stop at 4,000 UTF-16 units or 32 fragments. Each unit groups at most 10 blocks within one file. These are page-based review units, not detected course chapters. Upload the chapters separately for custom boundaries. A single GPU runs the model roles serially. Long decks can take substantial time. The 8,192-token context can still overflow on dense inputs. Split the upload if necessary.
 
+## GitHub Pages
+
+The [gh-pages branch](https://github.com/DearSisi/ExaminationHelper/tree/gh-pages) contains only the static client. A repository admin can enable it under [Settings → Pages](https://github.com/DearSisi/ExaminationHelper/settings/pages) by selecting **Deploy from a branch**, **gh-pages**, **/ (root)** and **Save**. The expected project address is `https://dearsisi.github.io/ExaminationHelper/`. Keep the existing Worker and D1 service running.
+
+- Run `node pages/build.mjs` in a clean checkout to generate `dist/pages/`. Publish its contents including `.nojekyll` at the root of the gh-pages branch. Keep the project path and all client assets relative.
+- Guest study and the model run on the static site. When the user asks to sign in or save, a separate HTTPS account panel handles passwords and session tokens on the existing service. The parent only sends study content after explicit save confirmation. Neither the Worker nor its secrets are included in the static bundle.
+- The allowed origins are fixed in `worker/index.mjs`, `docs/panel.js`, `pages/bridge.js` and `pages/build.mjs`. Update them together if the domain changes. Every Pages project under the same GitHub account shares its origin.
+- Run `node tests/pages.cjs` after building with jsdom installed. Once Pages is live, try the public URL in a fresh browser, import a text file as a guest, then sign in and confirm a saved outline appears in My Archives.
+
 ## Task #2 · Accounts and hosting
 
 - Use Node.js 24 and run `node --test tests/*.test.*`. For DOM checks, install jsdom 26 in development with `npm install --no-save --no-package-lock jsdom@26`, then run `node tests/workspace.cjs` and `node tests/account-ui.cjs`. The tests use synthetic course materials, simulated model outputs and a separate in-memory SQLite database.
