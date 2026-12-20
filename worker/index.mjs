@@ -207,7 +207,7 @@ function accountPanel(){
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI4Examination 个人存档</title>
 <link rel="stylesheet" href="/style.css?v=6">
-<script defer src="/panel.js?v=6"></script><script defer src="/cloud.js?v=6"></script>
+<script defer src="/panel.js?v=35"></script><script defer src="/cloud.js?v=35"></script>
 </head><body>
 <button hidden id="vault"><span></span></button><span hidden id="guestHint"></span>
 <button hidden id="saveOutline"></button>

@@ -125,20 +125,20 @@ const Vault=(()=>{
     const lines=[];
     if(kind==='plan')lines.push(p.sources.length+' 个资料块 · '+p.tasks+' 个任务 · '+p.units+' 个复习单元','摘要仅保留分组与来源。再次分析时请重新添加课件。');
     else{
-      if(p.scope)lines.push('大纲范围',p.scope.text);
+      if(p.scope)lines.push('Syllabus coverage',p.scope.text);
       for(const n of p.notes){
-        lines.push('考点 '+n.source,n.concept);
-        if(n.example)lines.push('原题  '+n.example,n.solution,'变式  '+n.variant,n.variantAnswer);
-        lines.push('专项练习  '+n.question,'参考答案  '+n.answer,'');
+        lines.push('Concepts '+n.source,n.concept);
+        if(n.example)lines.push('Exercise  '+n.example,n.solution,'Variation  '+n.variant,n.variantAnswer);
+        lines.push('Practice  '+n.question,'Answer  '+n.answer,'');
       }
       function paper(title,qs){
         lines.push(title);
-        qs.forEach((q,i)=>lines.push((i+1)+'. '+q.question+' ['+q.source+']','参考答案  '+q.answer,''));
+        qs.forEach((q,i)=>lines.push((i+1)+'. '+q.question+' ['+q.source+']','Answer  '+q.answer,''));
       }
-      p.chapters.forEach((u,i)=>paper('章节卷 '+(i+1),u.questions));
-      paper('综合卷',p.final);
+      p.chapters.forEach((u,i)=>paper('Chapter test '+(i+1),u.questions));
+      paper('Final exam',p.final);
     }
-    return [...lines,'','资料索引',...p.sources].join('\n');
+    return [...lines,'','Source index',...p.sources].join('\n');
   }
   async function read(id){
     const rev=++revision;

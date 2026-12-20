@@ -7,7 +7,7 @@ const mock=require('./fake.cjs');
 test('No plan without an upload, no inferred scope without a syllabus',()=>{
   assert.throws(()=>build([]));
   const plan=build([source('abc')]);
-  assert.match(plan.instruction,/未提供课程大纲/);
+  assert.match(plan.instruction,/No syllabus provided/);
   assert.deepEqual(plan.tasks.map(t=>t.role),['instruction','study','chapter','final']);
 });
 test('Split text by source without loss, including surrogate pairs',()=>{
