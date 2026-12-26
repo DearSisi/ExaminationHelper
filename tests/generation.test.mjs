@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {prebuiltAppConfig} from "../docs/llm.mjs";
-import {generate, buildRequest, modelConfig, modelId} from "../docs/generation.mjs";
+import {generate, buildRequest, modelConfig, modelId, failureMessage} from "../docs/generation.mjs";
 import planner from "../docs/plan.js";
 import mock from "./fake.cjs";
 
@@ -50,4 +50,61 @@ test("Bind translated quotations to their source part and block invented quotati
   assert.equal(result.notes[0].example,"Translation (P1): Calculate the hit rate.");
   assert.equal((await run("虚构的题目")).notes[0].example,"");
   assert.equal((await run("Translation (P3): Invented")).notes[0].variant,"");
+});
+
+function scripted(reply) {
+  const calls=[];
+  return {calls, resetChat(){},chat:{completions:{async create(req) {
+    calls.push(req);
+    const {reason="stop", content, usage}=reply(req,calls.length);
+    return {usage,choices:[{finish_reason:reason,message:{content}}]};
+  }}}};
+}
+test("Retry a cut-off study card without losing its evidence",async()=>{
+  const model=scripted((req,n)=> n===1 ? {reason:"length",content:'{"concept":"partial'} :
+    {content:JSON.stringify({concept:"Filtering",example:"",solution:"",variant:"",variantAnswer:"",question:"How?",answer:"Average."})});
+  const progress=[];
+  const result=await planner.run(planner.build([file]),{generate:r=>r.role==='study'?
+    generate(model,r,s=>progress.push(s)):mock.generate(r)});
+  assert.equal(progress.length,1);
+  assert.equal(result.notes[0].concept,"Filtering");
+  assert.equal(model.calls[0].messages[1].content,model.calls[1].messages[1].content);
+  assert.notEqual(model.calls[0].messages[0].content,model.calls[1].messages[0].content);
+});
+test("Regenerate cut-off papers question by question with original source constraints",async()=>{
+  let count=0;
+  const model=scripted(req=>{
+    const schema=JSON.parse(req.response_format.schema);
+    if(schema.properties.questions){
+      count++;
+      assert.equal(schema.properties.questions.maxItems,count===1?3:5);
+      return {reason:"length",content:'{"questions":['};
+    }
+    assert.deepEqual(schema.properties.source.enum,["C1"]);
+    const {previous}=JSON.parse(req.messages[1].content);
+    return {content:JSON.stringify({question:"Q"+previous.length,answer:"A",source:"C1"})};
+  });
+  const result=await planner.run(planner.build([file]),{generate:r=>["chapter","final"].includes(r.role)?
+    generate(model,r):mock.generate(r)});
+  assert.equal(model.calls.length,10);
+  assert.equal(result.chapters[0].questions.length,3);
+  assert.deepEqual(result.final.map(q=>q.question),["Q0","Q1","Q2","Q3","Q4"]);
+});
+test("Bound retries and distinguish malformed output, context limits and device errors",async()=>{
+  for(const [code,reply,calls] of [
+    ["JSON",()=>({content:'{"private"'}),2],
+    ["EMPTY",()=>({content:""}),2],
+    ["LIMIT",()=>({reason:"length"}),2],
+    ["CONTEXT",()=>({reason:"length",usage:{prompt_tokens:7992,completion_tokens:200}}),1],
+    ["GPU",()=>{throw Error("WebGPU device lost private")},1],
+    ["ENGINE",()=>{throw Error("private")},1]
+  ]){
+    const model=scripted(reply);
+    await assert.rejects(generate(model,job),e=>{
+      const msg=failureMessage(e,true);
+      assert.ok(msg.includes("["+code+"]")&&!msg.includes("private"));
+      return true;
+    });
+    assert.equal(model.calls.length,calls);
+  }
 });

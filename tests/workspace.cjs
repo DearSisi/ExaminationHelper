@@ -19,9 +19,15 @@ function deck(){
 (async()=>{
   const dom=new JSDOM(load('index.html'),{runScripts:'outside-only'});
   const w=dom.window,doc=w.document,$=s=>doc.querySelector(s);
-  const downloads=[];
+  const downloads=[],calls=[];
+  let failOnce=true;
   Object.assign(w,{TextDecoder,TextEncoder,Uint8Array,Blob,scrollTo(){},Worker:class{
     async postMessage(r){
+      calls.push(r.task);
+      if (r.role==="chapter" && failOnce) {
+        failOnce=false;
+        return this.onmessage({data:{error:"[LIMIT]"}});
+      }
       const answer=await fake.generate(r);
       if(r.role==='study')Object.assign(answer,{concept:'<b>Plain</b>',example:r.source.parts[0].text,solution:'steps',variant:'variation',variantAnswer:'answer'});
       this.onmessage({data:{answer}});
@@ -58,6 +64,12 @@ function deck(){
   assert.deepEqual(plan.chunks.map(c=>c.parts.length),[1,10,10,1]);
   $('#run').click();
   await pause(30);
+  assert.match($('#state').textContent,/编制章节卷 U1.*LIMIT/);
+  assert.equal($('#run').textContent,'继续分析');
+  assert.equal($('#meter').value,6);
+  $('#run').click();
+  await pause(30);
+  assert.deepEqual(calls.slice(7),['U1','T']);
   assert.match($('#state').textContent,/已完成/);
   assert.ok($('.results').textContent.includes('<b>Plain</b>'));
   const tabs=doc.querySelectorAll('#answer nav button');
@@ -75,6 +87,18 @@ function deck(){
   }
   $('.resultFooter button').click();
   assert.equal(JSON.parse(await downloads[1].text()).notes.length,3);
+  failOnce=true;
+  $('#run').click();
+  await pause(30);
+  assert.equal($('#run').textContent,'继续分析');
+  $('#instruction').value='Focus on formulas.';
+  $('#instruction').dispatchEvent(new w.Event('input'));
+  assert.equal($('#run').textContent,'启动本地分析');
+  const before=calls.length;
+  $('#run').click();
+  await pause(30);
+  assert.equal(calls[before],'P');
+  assert.match($('#state').textContent,/已完成/);
   $('#instruction').dispatchEvent(new w.Event('input'));
   assert.equal($('#answer').textContent,'');
   act('back').click();
