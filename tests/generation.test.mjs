@@ -127,3 +127,18 @@ test("Rotate evidence on split papers and retain syllabus guidance without citin
   await planner.run(plan,{generate:r=>r.role==="final"?generate(model,r):mock.generate(r)});
   assert.deepEqual(seen,["C2","C3","C4","C2","C3"]);
 });
+
+test("A looping individual question retries once, preserving earlier questions",async()=>{
+  const model=scripted((req,n)=>{
+    if(n===1 || n===4)return {reason:"length",content:'{"question":"repeat repeat'};
+    return {content:JSON.stringify({question:"Q"+n,answer:"A",source:"C1"})};
+  });
+  const result=await planner.run(planner.build([file]),{generate:r=>r.role==="chapter"?
+    generate(model,r):mock.generate(r)});
+  assert.deepEqual(result.chapters[0].questions.map(q=>q.question),["Q2","Q3","Q5"]);
+  assert.ok(model.calls[4].repetition_penalty>model.calls[3].repetition_penalty);
+  const stuck=scripted(()=>({reason:"length"}));
+  await assert.rejects(planner.run(planner.build([file]),{generate:r=>r.role==="chapter"?
+    generate(stuck,r):mock.generate(r)}),/limit/);
+  assert.equal(stuck.calls.length,3);
+});
