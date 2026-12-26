@@ -142,3 +142,77 @@ test("A looping individual question retries once, preserving earlier questions",
     generate(stuck,r):mock.generate(r)}),/limit/);
   assert.equal(stuck.calls.length,3);
 });
+
+test("Discard orphan or incomplete exercise fields without losing core study material",async()=>{
+  const original="What is a linear filter?";
+  const plan=planner.build([{...file,pages:[{text:original}]}]);
+  for (const extra of [
+    {solution:"unlinked"}, {example:original,solution:"incomplete"},
+    {example:"Invented",solution:"unverified",variant:"Try",variantAnswer:"Answer"},
+    {example:original,solution:"x".repeat(5000),variant:"Try",variantAnswer:"Answer"}
+  ]){
+    const result=await planner.run(plan,{generate:async r=>{
+      if (r.role==="study")return generate(engine({...await mock.generate(r),...extra}),r);
+      if (r.role==="chapter")assert.equal(r.inputs.at(-1).text,"explanation\npractice\nsolution");
+      return mock.generate(r);
+    }});
+    const note=result.notes[0];
+    assert.equal(note.exerciseOmitted,true);
+    for(const key of ["example","solution","variant","variantAnswer"])assert.equal(note[key],"");
+    assert.equal(note.source,"C1");
+  }
+});
+
+test("Repair only missing core material, preserving verified examples",async()=>{
+  const original="What is the image size?";
+  const plan=planner.build([{...file,pages:[{text:original}]}]);
+  const card={concept:"Pixel dimensions",question:"What?",answer:"A",example:original,solution:"S",variant:"V",variantAnswer:"VA"};
+  for(const [broken,keys] of [[{concept:" "},["concept"]],[{answer:null},["question","answer"]],
+    [{question:""},["question","answer"]],[{concept:"x".repeat(4900)},["concept","question","answer"]]]){
+    const model=scripted((req,n)=>{
+      if(n===1)return {content:JSON.stringify({...card,...broken})};
+      assert.equal(JSON.parse(req.messages[1].content).source.parts[0].text,original);
+      assert.deepEqual(JSON.parse(req.response_format.schema).required,keys);
+      return {content:JSON.stringify({...card,example:"Injected",source:"C999"})};
+    });
+    const result=await planner.run(plan,{generate:r=>r.role==="study"?generate(model,r):mock.generate(r)});
+    assert.deepEqual(result.notes[0],{...card,source:"C1"});
+    assert.equal(model.calls.length,2);
+  }
+});
+
+test("A failed core repair gives a field-specific error and never enters the checkpoint",async()=>{
+  for(const [key,code] of [["answer","ANSWER"],["concept","CONCEPT"],["question","QUESTION"],["size","SIZE"]]){
+    const completed=new Map();
+    const sample={...await mock.generate({role:"study"}),...(key==="size"?{concept:"x".repeat(4900)}:{[key]:" "})};
+    const model=scripted(()=>({content:JSON.stringify(sample)}));
+    await assert.rejects(planner.run(planner.build([file]),{generate:r=>r.role==="study"?
+      generate(model,r):mock.generate(r)},{completed}),e=>failureMessage(e,true).includes("["+code+"]"));
+    assert.deepEqual([...completed.keys()],["P"]);
+    assert.equal(model.calls.length,2);
+  }
+});
+
+test("18 files and 186 tasks survive missing answers at AC13 and inconsistent exercise data at AC28",async()=>{
+  const files=Array.from({length:18},(_,i)=>({...file,type:"pdf",name:"lecture"+i+".pdf",
+    pages:Array.from({length:10*(i<2?9:i<9?7:6)},(_,position)=>({text:"Image filtering",position}))}));
+  const p=planner.build(files);
+  assert.deepEqual([p.chunks.length,p.tasks.length,p.units.length],[121,186,18]);
+  const completed=new Map();
+  const calls=[];
+  const model=scripted(req=>{
+    const {source}=JSON.parse(req.messages[1].content);
+    const props=JSON.parse(req.response_format.schema).properties;
+    if(!props.example)return {content:JSON.stringify({question:"Repaired?",answer:"Yes"})};
+    calls.push(source.id);
+    return {content:JSON.stringify({concept:"Filter",example:"",solution:source.id==="C28"?"unlinked":"",
+      variant:"",variantAnswer:"",question:"Practice?",answer:source.id==="C13"?"":"A"})};
+  });
+  const result=await planner.run(p,{generate:r=>r.role==="study"?generate(model,r):mock.generate(r)},{completed});
+  assert.equal(completed.size,186);
+  assert.equal(result.notes[12].answer,"Yes");
+  assert.equal(result.notes[27].solution,"");
+  assert.equal(result.chapters.length,18);
+  assert.equal(result.final.length,5);
+  assert.equal(calls.length,121);
+});
