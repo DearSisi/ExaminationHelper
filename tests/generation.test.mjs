@@ -216,3 +216,88 @@ test("18 files and 186 tasks survive missing answers at AC13 and inconsistent ex
   assert.equal(result.final.length,5);
   assert.equal(calls.length,121);
 });
+
+test("Resume at exam-0-4 using the original validated chapter IDs, including older summaries",async()=>{
+  const files=Array.from({length:18},(_,i)=>({...file,type:"pdf",name:"lecture"+i+".pdf",
+    pages:Array.from({length:10*(i<2?9:i<9?7:6)},(_,position)=>({text:"Image filtering",position}))}));
+  const p=planner.build(files),completed=new Map(),calls=[];
+  const stopped={generate:async r=>{
+    // The serial browser worker terminates before the queued sibling can finish.
+    if (r.task==="exam-1-0") {
+      await new Promise(resolve=>setImmediate(resolve));
+      throw Error("worker terminated");
+    }
+    if (r.task==="exam-0-4")return {text:"bad",citations:["C999"]};
+    return mock.generate(r);
+  }};
+  for(let n=0;n<4;n++){
+    await assert.rejects(planner.run(p,stopped,{completed}),/exam-0-4/);
+    assert.equal(completed.size,182);
+  }
+  const result=await planner.run(p,{generate:async r=>{
+    calls.push(r.task);
+    if(r.role==="merge")return generate(null,r);
+    assert.equal(r.role,"final");
+    assert.ok(r.allowed.includes("C121")||r.allowed.includes("C116"));
+    assert.ok(!r.allowed.includes("C999"));
+    return mock.generate(r);
+  }},{completed});
+  assert.deepEqual(calls,["exam-0-4","exam-1-0","exam-1-1","T"]);
+  assert.equal(completed.size,186);
+  assert.equal(result.chapters.length,18);
+  assert.equal(result.final.length,5);
+  assert.deepEqual(completed.get("exam-0-4").citations,
+    [...completed.get("U17").citations,...completed.get("U18").citations]);
+});
+
+test("Exam excerpts bound size and preserve all input groups without trusting inline IDs",async()=>{
+  const allowed=["C1","C2","C3","C4"];
+  const inputs=allowed.map(id=>({text:"["+id+"] "+"long ".repeat(410)+"\n["+id+"] End "+id,citations:[id]}));
+  const job={role:"merge",task:"exam-0-0",inputs,allowed};
+  const result=await generate(null,job);
+  assert.ok(result.text.length<=2400 && JSON.stringify(result).length<=4800);
+  assert.deepEqual(result.citations,allowed);
+  for(const id of allowed)assert.ok(result.text.includes("End "+id));
+  const legacy={text:"Summary mentioning [C999]",citations:["C1"]};
+  assert.deepEqual((await generate(null,{...job,inputs:[legacy]})).citations,["C1"]);
+  for(const invalid of [{text:"",citations:["C1"]},{text:"bad",citations:["C999"]},{text:"bad",citations:[]}]){
+    await assert.rejects(generate(null,{...job,inputs:[invalid]}),e=>failureMessage(e,true).includes("[EVIDENCE]"));
+  }
+  const fallback=await generate(engine({text:"Invented",citations:["C999"]}),{...job,task:"U14-0-0"});
+  assert.deepEqual(fallback,result);
+});
+
+test("A paper grammar failure switches to single questions, with strict checks even without a grammar",async()=>{
+  const p=planner.build([file]);
+  const model=scripted(req=>{
+    if(req.response_format)throw Error("Grammar matcher rejected the newly sampled token.");
+    return {content:JSON.stringify({question:"Question?",answer:"Answer",source:"C1"})};
+  });
+  const result=await planner.run(p,{generate:r=>r.role==="chapter"?generate(model,r):mock.generate(r)});
+  assert.equal(result.chapters[0].questions.length,3);
+  assert.equal(model.calls.length,7);
+  const bad=scripted(req=>{
+    if(req.response_format)throw Error("grammar bitmask");
+    return {content:JSON.stringify({question:"Question?",answer:"Answer",source:"C999"})};
+  });
+  await assert.rejects(planner.run(p,{generate:r=>r.role==="chapter"?generate(bad,r):mock.generate(r)}),
+    e=>failureMessage(e,true).includes("[PAPER]"));
+  assert.equal(bad.calls.length,3);
+});
+
+test("A single question may use a bracketed ID only from its own evidence", async()=>{
+  const plan=planner.build(Array.from({length:6},()=>file));
+  const seen=[];
+  const model=scripted(req=>{
+    if(req.response_format)throw Error("Grammar matcher rejected the newly sampled token.");
+    const {inputs,allowed}=JSON.parse(req.messages[1].content);
+    assert.equal(allowed.length,1);
+    assert.ok(inputs.some(input=>input.text.startsWith("["+allowed[0]+"]")));
+    seen.push(allowed[0]);
+    return {content:JSON.stringify({question:"Try",answer:"Result",source:"["+allowed[0]+"]"})};
+  });
+  const result=await planner.run(plan,{generate:r=>["merge","final"].includes(r.role)?
+    generate(model,r):mock.generate(r)});
+  assert.deepEqual(seen,["C1","C2","C4","C5","C6"]);
+  assert.deepEqual(result.final.map(q=>q.source),seen);
+});
