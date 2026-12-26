@@ -73,16 +73,18 @@ test("Retry a cut-off study card without losing its evidence",async()=>{
 });
 test("Regenerate cut-off papers question by question with original source constraints",async()=>{
   let count=0;
+  const prompts=new Set();
   const model=scripted(req=>{
     const schema=JSON.parse(req.response_format.schema);
     if(schema.properties.questions){
       count++;
+      prompts.clear();
       assert.equal(schema.properties.questions.maxItems,count===1?3:5);
       return {reason:"length",content:'{"questions":['};
     }
     assert.deepEqual(schema.properties.source.enum,["C1"]);
-    const {previous}=JSON.parse(req.messages[1].content);
-    return {content:JSON.stringify({question:"Q"+previous.length,answer:"A",source:"C1"})};
+    prompts.add(req.messages[0].content);
+    return {content:JSON.stringify({question:"Q"+(prompts.size-1),answer:"A",source:"C1"})};
   });
   const result=await planner.run(planner.build([file]),{generate:r=>["chapter","final"].includes(r.role)?
     generate(model,r):mock.generate(r)});
@@ -107,4 +109,21 @@ test("Bound retries and distinguish malformed output, context limits and device 
     });
     assert.equal(model.calls.length,calls);
   }
+});
+
+test("Rotate evidence on split papers and retain syllabus guidance without citing it",async()=>{
+  const plan=planner.build([{...file,role:"syllabus"},file,file,file]);
+  const seen=[];
+  const model=scripted(req=>{
+    const schema=JSON.parse(req.response_format.schema);
+    if(schema.properties.questions)return {reason:"length"};
+    const {allowed,inputs}=JSON.parse(req.messages[1].content);
+    assert.ok(inputs.some(input=>input.citations.includes("C1")));
+    assert.deepEqual(schema.properties.source.enum,allowed);
+    assert.equal(allowed.length,1);
+    seen.push(allowed[0]);
+    return {content:JSON.stringify({question:"What?",answer:"Test",source:allowed[0]})};
+  });
+  await planner.run(plan,{generate:r=>r.role==="final"?generate(model,r):mock.generate(r)});
+  assert.deepEqual(seen,["C2","C3","C4","C2","C3"]);
 });
